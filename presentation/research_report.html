@@ -113,6 +113,14 @@ body{isolation:isolate}
 <figure class="figure wide"><a href="research/figures/04_heldout_ray_comparison.png" target="_blank"><img loading="lazy" src="research/figures/04_heldout_ray_comparison.png" alt="MLP and PPO held-out error comparison"></a><figcaption><b>Per-ray normalized RMSE</b><span>Same five test rays · lower is better</span></figcaption></figure>
 <figure class="figure"><a href="research/figures/11_nn_error_vs_impact.png" target="_blank"><img loading="lazy" src="research/figures/11_nn_error_vs_impact.png" onerror="this.onerror=null;this.src='research/figures/04_heldout_ray_comparison.png'" alt="Both models error versus trajectory difficulty"></a><figcaption><b>Difficulty vs prediction error</b><span>Both models · log scale</span></figcaption></figure>
 <figure class="figure"><a href="research/figures/12_nn_error_heatmap.png" target="_blank"><img loading="lazy" src="research/figures/12_nn_error_heatmap.png" onerror="this.onerror=null;this.src='research/figures/04_heldout_ray_comparison.png'" alt="Model by ray error heatmap"></a><figcaption><b>Generalization heatmap</b><span>Model × held-out trajectory</span></figcaption></figure></div>
+
+<div class="chapter">Additional diagnostics / component balance and per-ray error ratio</div>
+<div class="grid reveal">
+<figure class="figure"><a href="research/figures/30_model_component_comparison.png"><img loading="lazy" src="research/figures/30_model_component_comparison.png" alt="Mean u and v component RMSE compared between PPO and MLP"></a><figcaption><b>Which state component is harder?</b><span>Mean u/v RMSE · both models · held-out rays</span></figcaption></figure>
+<figure class="figure"><a href="research/figures/31_per_ray_error_ratio.png"><img loading="lazy" src="research/figures/31_per_ray_error_ratio.png" alt="PPO to MLP error ratio for each held-out ray"></a><figcaption><b>How large is the gap per ray?</b><span>PPO error divided by MLP error · actual metrics</span></figcaption></figure>
+</div>
+<div class="note"><strong>Reading the ratio:</strong> values above 1 mean PPO had higher error than MLP on that ray; values below 1 mean PPO had lower error. These are calculated from the held-out metrics, not projections.</div>
+
 <div class="comparison reveal">
 <div class="compare-head"><h3>Mean test error<br>at a glance.</h3><p>Mean normalized RMSE over the same five held-out rays. Lower is better. The PPO value corresponds to the saved 10-minute state-prediction result.</p></div>
 <div class="score-row"><div class="score ppo"><label><span>PPO · STATE PREDICTION</span><span>HIGHER ERROR</span></label><strong>0.28818</strong><div class="bar"><i></i></div></div><div class="score mlp"><label><span>MLP · SUPERVISED</span><span>LOWER ERROR</span></label><strong>0.04115</strong><div class="bar"><i></i></div></div></div>
