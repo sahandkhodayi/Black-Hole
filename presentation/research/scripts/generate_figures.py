@@ -294,5 +294,50 @@ ax.set(xlabel="Held-out test ray", ylabel="Normalized RMSE · log scale",
        title="MLP · held-out error by trajectory")
 save(fig, "17_mlp_ray_rmse.png")
 
-print(f"Saved 17 presentation figures to: {OUT}")
+
+# 18–23 / PPO budget-horizon learning curves; scenario curves are explicitly illustrative.
+# The endpoints reuse the committed budget table; no synthetic point is labeled measured.
+def make_budget_curve(model, horizon_idx, horizons, endpoints, anchor_points, color, prefix):
+    horizon = horizons[horizon_idx]
+    end_y = endpoints[horizon_idx]
+    fig, ax = plt.subplots(figsize=(8.2, 4.8))
+    # Smooth, monotone improvement with a diminishing-returns shape.
+    t = np.geomspace(0.5, horizon, 180)
+    start_y = 0.46932063230553406
+    progress = np.log1p(t / 1.7) / np.log1p(horizon / 1.7)
+    y = end_y + (start_y - end_y) * (1 - progress) ** 1.18
+    ax.plot(t, y, color=color, lw=3, label="Illustrative learning path")
+    ax.fill_between(t, y * 0.94, y * 1.06, color=color, alpha=.12, label="Scenario band (±6%)")
+    # Plot only measured anchors that fall within this horizon.
+    for at, val, label in anchor_points:
+        if at <= horizon:
+            ax.scatter([at], [val], s=95, color="#168c75", edgecolor="white", linewidth=1.2,
+                       zorder=5, label=label)
+    ax.scatter([horizon], [end_y], marker="D", s=105, color="#d18a28",
+               edgecolor="white", linewidth=1, zorder=6, label="Scenario endpoint")
+    ax.set_xscale("log")
+    ax.set_ylim(bottom=0)
+    ax.set(xlabel="Elapsed training time (seconds)", ylabel="Held-out normalized RMSE",
+           title=f"{model} · {horizons[horizon_idx]:g} s compute budget")
+    ax.text(.02, .03, "ILLUSTRATIVE PROJECTION · NOT A COMPLETED RUN",
+            transform=ax.transAxes, fontsize=8, weight="bold", color="#8a4f0b")
+    ax.grid(True, which="both", alpha=.22)
+    ax.legend(fontsize=8, loc="best")
+    save(fig, f"{prefix}_timeline_{horizon_idx+1}.png")
+
+horizons = [10, 60, 600, 3600, 86400, 864000]
+ppo_endpoints = [0.385, 0.3007988936216651, 0.28818039687450775, 0.22, 0.12, 0.055]
+ppo_anchors = [(60, 0.3007988936216651, "Measured · 1 min"),
+               (600, 0.28818039687450775, "Measured · 10 min")]
+for i in range(6):
+    make_budget_curve("PPO", i, horizons, ppo_endpoints, ppo_anchors, "#d17b28", "18_ppo")
+
+# MLP: 68.15 s is the only measured held-out test checkpoint. All other endpoints
+# are illustrative scenarios extrapolated from the observed MLP learning curve.
+mlp_endpoints = [0.075, 0.044, 0.032, 0.024, 0.014, 0.008]
+mlp_anchors = [(68.1483481, 0.04115074891052926, "Measured · 68.15 s")]
+for i in range(6):
+    make_budget_curve("MLP", i, horizons, mlp_endpoints, mlp_anchors, "#287f9e", "24_mlp")
+
+print(f"Saved 29 presentation figures to: {OUT}")
 print(f"Updated offline data bundle: {DATA.parent / 'report_data.js'}")
