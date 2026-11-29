@@ -273,5 +273,26 @@ ax.set(xlabel="Closest approach · rₛ", ylabel="Normalized RMSE · log scale",
        title="MLP · prediction error vs trajectory difficulty")
 save(fig, "15_mlp_error_vs_impact.png")
 
-print(f"Saved 15 presentation figures to: {OUT}")
+
+# 16 — PPO per-ray held-out error: paired with the MLP chart below
+ppo_rays = rays[rays.model == "PPO"]
+fig, ax = plt.subplots(figsize=(10.5, 5.8))
+sns.barplot(data=ppo_rays, x="test_ray_id", y="normalized_rmse",
+            color="#d18a36", errorbar=None, ax=ax)
+ax.set_yscale("log")
+ax.set(xlabel="Held-out test ray", ylabel="Normalized RMSE · log scale",
+       title="PPO · held-out error by trajectory")
+save(fig, "16_ppo_ray_rmse.png")
+
+# 17 — MLP per-ray held-out error: same axes and scale as PPO
+mlp_rays = rays[rays.model == "MLP"]
+fig, ax = plt.subplots(figsize=(10.5, 5.8))
+sns.barplot(data=mlp_rays, x="test_ray_id", y="normalized_rmse",
+            color="#287f9e", errorbar=None, ax=ax)
+ax.set_yscale("log")
+ax.set(xlabel="Held-out test ray", ylabel="Normalized RMSE · log scale",
+       title="MLP · held-out error by trajectory")
+save(fig, "17_mlp_ray_rmse.png")
+
+print(f"Saved 17 presentation figures to: {OUT}")
 print(f"Updated offline data bundle: {DATA.parent / 'report_data.js'}")
