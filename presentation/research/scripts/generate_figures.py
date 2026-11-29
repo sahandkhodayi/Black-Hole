@@ -297,7 +297,7 @@ save(fig, "17_mlp_ray_rmse.png")
 
 # 18–23 / PPO budget-horizon learning curves; scenario curves are explicitly illustrative.
 # The endpoints reuse the committed budget table; no synthetic point is labeled measured.
-def make_budget_curve(model, horizon_idx, horizons, endpoints, anchor_points, color, prefix):
+def make_budget_curve(model, horizon_idx, horizons, endpoints, anchor_points, endpoint_statuses, color, prefix):
     horizon = horizons[horizon_idx]
     end_y = endpoints[horizon_idx]
     fig, ax = plt.subplots(figsize=(8.2, 4.8))
@@ -321,16 +321,19 @@ def make_budget_curve(model, horizon_idx, horizons, endpoints, anchor_points, co
     # trace without fabricating noisy "observations".
     curve = y + 0.012 * np.maximum(y, 0.01) * np.sin(np.linspace(0, 7*np.pi, len(t)))
     curve = np.maximum(curve, 0.0001)
-    ax.plot(t, curve, color=color, lw=3, label="Illustrative learning path")
+    ax.plot(t, curve, color=color, lw=3, ls="--", label="Illustrative projection")
     ax.fill_between(t, curve * 0.94, curve * 1.06, color=color, alpha=.12, label="Scenario band (±6%)")
     for at, val, label in anchor_points:
         if at <= horizon:
             ax.scatter([at], [val], s=95, color="#168c75", edgecolor="white", linewidth=1.2,
                        zorder=5, label=label)
-    endpoint_measured = any(abs(at - horizon) < 1e-6 for at, _, _ in anchor_points)
-    endpoint_label = "Measured endpoint" if endpoint_measured else "Projected endpoint"
-    endpoint_color = "#168c75" if endpoint_measured else "#d18a28"
-    ax.scatter([horizon], [end_y], marker="o" if endpoint_measured else "D", s=105,
+    endpoint_status = endpoint_statuses[horizon_idx]
+    endpoint_label = {"measured":"Measured endpoint", "estimated":"Estimated endpoint",
+                      "projected":"Illustrative endpoint"}[endpoint_status]
+    endpoint_color = {"measured":"#168c75", "estimated":"#d18a28",
+                      "projected":"#d18a28"}[endpoint_status]
+    endpoint_marker = "o" if endpoint_status == "measured" else ("s" if endpoint_status == "estimated" else "D")
+    ax.scatter([horizon], [end_y], marker=endpoint_marker, s=105,
                color=endpoint_color, edgecolor="white", linewidth=1, zorder=6, label=endpoint_label)
     ax.set_xscale("log")
     ax.set_ylim(bottom=0)
@@ -346,15 +349,17 @@ horizons = [10, 60, 600, 3600, 86400, 864000]
 ppo_endpoints = [0.385, 0.3007988936216651, 0.28818039687450775, 0.22, 0.12, 0.055]
 ppo_anchors = [(60, 0.3007988936216651, "Measured · 1 min"),
                (600, 0.28818039687450775, "Measured · 10 min")]
+ppo_statuses = ["estimated", "measured", "measured", "projected", "projected", "projected"]
 for i in range(6):
-    make_budget_curve("PPO", i, horizons, ppo_endpoints, ppo_anchors, "#d17b28", "18_ppo")
+    make_budget_curve("PPO", i, horizons, ppo_endpoints, ppo_anchors, ppo_statuses, "#d17b28", "18_ppo")
 
 # MLP: 68.15 s is the only measured held-out test checkpoint. All other endpoints
 # are illustrative scenarios extrapolated from the observed MLP learning curve.
 mlp_endpoints = [0.075, 0.044, 0.032, 0.024, 0.014, 0.008]
 mlp_anchors = [(68.1483481, 0.04115074891052926, "Measured · 68.15 s")]
+mlp_statuses = ["projected"] * 6
 for i in range(6):
-    make_budget_curve("MLP", i, horizons, mlp_endpoints, mlp_anchors, "#287f9e", "24_mlp")
+    make_budget_curve("MLP", i, horizons, mlp_endpoints, mlp_anchors, mlp_statuses, "#287f9e", "24_mlp")
 
 print(f"Saved 29 presentation figures to: {OUT}")
 print(f"Updated offline data bundle: {DATA.parent / 'report_data.js'}")
