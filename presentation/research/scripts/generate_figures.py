@@ -133,9 +133,6 @@ budget_rows = pd.read_csv(DATA / "ppo_budget_scenarios.csv")
 adaptive_rows = pd.read_csv(DATA / "adaptive_rl_validation.csv")
 summary = json.loads((DATA / "experiment_summary.json").read_text(encoding="utf-8"))
 
-def records(frame):
-    return frame.astype(object).where(pd.notna(frame), None).to_dict(orient="records")
-
 report_data = {
     "mlp": [{"epoch": int(r.epoch), "train": float(r.train_mse),
              "val": float(r.validation_mse),
@@ -158,7 +155,9 @@ report_data = {
                 "low": None if pd.isna(r.lower_bound) else float(r.lower_bound),
                 "high": None if pd.isna(r.upper_bound) else float(r.upper_bound)}
                for r in budget_rows.itertuples()],
-    "adaptive": records(adaptive_rows),
+    "adaptive": [{"metric": str(r.metric), "value": float(r.value),
+                  "unit": str(r.unit), "status": str(r.status)}
+                 for r in adaptive_rows.itertuples()],
     "initial": 0.46932063230553406,
     "oneMin": summary["ppo_1min_best_test_rmse"],
     "tenMin": summary["ppo_10min_test_rmse"],
