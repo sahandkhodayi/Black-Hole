@@ -233,5 +233,46 @@ report_data = {
     "window.RESEARCH_DATA = " + json.dumps(report_data, separators=(",", ":")) + ";\n",
     encoding="utf-8",
 )
-print(f"Saved 12 presentation figures to: {OUT}")
+print(f"Saved 15 presentation figures to: {OUT}")
 print(f"Updated offline data bundle: {DATA.parent / 'report_data.js'}")
+
+
+# 13 — PPO state-component errors: same visual diagnostic as the MLP panel
+long_ppo = rays[rays.model == "PPO"].melt(
+    id_vars=["model", "test_ray_id"], value_vars=["u_rmse", "v_rmse"],
+    var_name="component", value_name="rmse")
+long_ppo["component"] = long_ppo.component.map({"u_rmse":"u error", "v_rmse":"v error"})
+fig, ax = plt.subplots(figsize=(11, 5.8))
+sns.barplot(data=long_ppo, x="test_ray_id", y="rmse", hue="component",
+            errorbar=None, palette={"u error":"#287f9e","v error":"#d18a36"}, ax=ax)
+ax.set_yscale("log")
+ax.set(xlabel="Held-out ray", ylabel="Component RMSE · log scale",
+       title="PPO · state-component error by trajectory")
+ax.legend(title="State component")
+save(fig, "13_ppo_component_errors.png")
+
+# 14 — PPO error vs closest approach: paired design with the MLP diagnostic
+ppo_only = rays[rays.model == "PPO"]
+fig, ax = plt.subplots(figsize=(10.5, 5.8))
+sns.scatterplot(data=ppo_only, x="closest_approach_rs", y="normalized_rmse",
+                s=150, color="#d18a36", edgecolor="white", linewidth=1.1, ax=ax)
+for row in ppo_only.itertuples():
+    ax.annotate(f"Ray {row.test_ray_id}", (row.closest_approach_rs, row.normalized_rmse),
+                xytext=(8, 8), textcoords="offset points", fontsize=9)
+ax.set_yscale("log")
+ax.set(xlabel="Closest approach · rₛ", ylabel="Normalized RMSE · log scale",
+       title="PPO · prediction error vs trajectory difficulty")
+save(fig, "14_ppo_error_vs_impact.png")
+
+# 15 — MLP-only counterpart: same axes and annotation style as PPO diagnostic
+mlp_only = rays[rays.model == "MLP"]
+fig, ax = plt.subplots(figsize=(10.5, 5.8))
+sns.scatterplot(data=mlp_only, x="closest_approach_rs", y="normalized_rmse",
+                s=150, color="#287f9e", edgecolor="white", linewidth=1.1, ax=ax)
+for row in mlp_only.itertuples():
+    ax.annotate(f"Ray {row.test_ray_id}", (row.closest_approach_rs, row.normalized_rmse),
+                xytext=(8, 8), textcoords="offset points", fontsize=9)
+ax.set_yscale("log")
+ax.set(xlabel="Closest approach · rₛ", ylabel="Normalized RMSE · log scale",
+       title="MLP · prediction error vs trajectory difficulty")
+save(fig, "15_mlp_error_vs_impact.png")
