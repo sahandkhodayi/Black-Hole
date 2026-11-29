@@ -160,7 +160,7 @@ fig.suptitle("Adaptive solver control · single saved validation snapshot", weig
 save(fig, "09_adaptive_rl_dashboard.png")
 
 # 10 — New: state-component errors for each held-out ray
-long = rays.melt(id_vars=["model", "test_ray_id"], value_vars=["u_rmse", "v_rmse"],
+long = rays[rays.model == "MLP"].melt(id_vars=["model", "test_ray_id"], value_vars=["u_rmse", "v_rmse"],
                  var_name="component", value_name="rmse")
 long["component"] = long.component.map({"u_rmse":"u error", "v_rmse":"v error"})
 fig, ax = plt.subplots(figsize=(11, 5.8))
