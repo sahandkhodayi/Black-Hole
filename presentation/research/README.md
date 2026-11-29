@@ -18,7 +18,7 @@ py presentation/research/scripts/generate_figures.py
 start presentation/research_report.html
 ```
 
-The script creates **15 figures** in `presentation/research/figures/` and refreshes `report_data.js` from the same CSV source data. The presentation HTML is offline-friendly and displays the PNGs directly.
+The script creates **17 figures** in `presentation/research/figures/` and refreshes `report_data.js` from the same CSV source data. The presentation HTML is offline-friendly and displays the PNGs directly.
 
 ## What the figures show
 
@@ -32,7 +32,7 @@ The script creates **15 figures** in `presentation/research/figures/` and refres
 - MLP training and validation loss.
 - Full-trajectory rollout error.
 - MLP vs PPO error on the same five held-out rays.
-- Matched PPO and MLP state-component error and error-vs-closest-approach diagnostics, plus a model-by-ray heatmap.
+- Matched PPO and MLP per-ray RMSE, state-component error, and error-vs-closest-approach diagnostics, plus a model-by-ray heatmap.
 - Saved trajectory comparison visuals.
 
 ## Evidence rules
