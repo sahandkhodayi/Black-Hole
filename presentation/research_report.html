@@ -21,9 +21,37 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 @media(max-width:850px){.hero-grid{grid-template-columns:1fr}.hero-visual{display:none}.section-head{display:block}.section-intro{margin-top:15px}.kpis{grid-template-columns:repeat(2,1fr)}.verdict{grid-template-columns:1fr}.hero-meta{margin-top:45px}}
 @media(max-width:600px){.topbar{height:auto;min-height:66px;flex-wrap:wrap;padding:10px 0}.nav{order:3;width:100%;justify-content:space-between}.nav a{padding:7px 8px;font-size:9px}.mode{font-size:9px}.hero{min-height:80vh;padding:65px 0}.hero h1{font-size:56px}.section{padding:76px 0}.grid{grid-template-columns:1fr}.figure.wide{grid-column:auto}.figure figcaption{display:block}.figure span{display:block;text-align:left;margin-top:5px}.score-row,.split-insight,.takeaways{grid-template-columns:1fr}.ratio{align-items:flex-start;flex-direction:column}.kpis{gap:7px}.kpi{padding:14px;min-height:110px}.kpi strong{font-size:25px}.compare-head{display:block}.compare-head p{margin-top:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.figure{transition:none}}
+
+/* Cinematic, low-cost spacetime backdrop */
+body{isolation:isolate}
+.cosmos{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:.78}
+.cosmos:before{content:"";position:absolute;inset:-20%;background-image:radial-gradient(1px 1px at 8% 18%,#fff9 50%,transparent 100%),radial-gradient(1px 1px at 22% 72%,#9bdcffaa 50%,transparent 100%),radial-gradient(1.5px 1.5px at 78% 28%,#fff8 50%,transparent 100%),radial-gradient(1px 1px at 91% 81%,#fff9 50%,transparent 100%),radial-gradient(1px 1px at 63% 62%,#c9e7ff99 50%,transparent 100%),radial-gradient(1px 1px at 43% 12%,#fff8 50%,transparent 100%);background-size:480px 420px;animation:star-drift 100s linear infinite}
+.cosmos:after{content:"";position:absolute;width:min(75vw,850px);height:min(75vw,850px);left:50%;top:16%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at center,#ff9d4510 0 13%,#67c9ff0c 19%,transparent 56%);filter:blur(18px)}
+.cosmic-hole{position:absolute;width:min(42vw,480px);height:min(42vw,480px);left:78%;top:30%;transform:translate(-50%,-50%);opacity:.25;filter:drop-shadow(0 0 38px #ff9f4b22)}
+.cosmic-hole .ring{position:absolute;inset:24% -10%;border-radius:50%;border:16px solid transparent;border-top-color:#ffb66a99;border-bottom-color:#6bcfff66;transform:rotate(-18deg) rotateX(68deg);box-shadow:0 0 28px #ff9b4c55,inset 0 0 18px #67cfff33;animation:disk-spin 34s linear infinite}
+.cosmic-hole .ring:after{content:"";position:absolute;inset:-18px;border-radius:50%;border:3px solid #ffc17b44;filter:blur(5px)}
+.cosmic-hole .shadow{position:absolute;inset:35%;border-radius:50%;background:#010207;box-shadow:0 0 0 8px #d9efff18,0 0 42px 15px #ff9d4b22}
+@keyframes disk-spin{to{transform:rotate(342deg) rotateX(68deg)}}
+@keyframes star-drift{to{transform:translate3d(1.5%,2%,0)}}
+.figure a{cursor:zoom-in}.figure img{cursor:zoom-in}
+#imageLightbox{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:clamp(14px,3vw,42px);background:#02050bea;backdrop-filter:blur(16px)}
+#imageLightbox.open{display:flex}
+#imageLightbox .lb-stage{width:min(1500px,100%);height:min(88vh,100%);display:flex;align-items:center;justify-content:center;position:relative}
+#imageLightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 25px 100px #000b;transform:scale(var(--lb-zoom,1));transition:transform .16s ease;user-select:none}
+.lb-toolbar{position:absolute;top:0;left:50%;transform:translateX(-50%);display:flex;gap:7px;align-items:center;padding:7px;background:#101a27eF;border:1px solid #ffffff26;border-radius:10px;z-index:2}
+.lb-toolbar button,.lb-arrow{border:1px solid #ffffff25;background:#172433;color:#eaf3fa;border-radius:7px;min-width:38px;height:36px;cursor:pointer;font:12px var(--mono)}
+.lb-toolbar button:hover,.lb-arrow:hover{background:#29445b}
+.lb-count{font:10px var(--mono);color:#b9c9d8;padding:0 8px;white-space:nowrap}
+.lb-arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:54px;font-size:22px;background:#101a27cc}
+.lb-prev{left:10px}.lb-next{right:10px}
+.lb-close{font-size:19px!important;color:#ffca9a!important}
+@media(max-width:650px){.cosmic-hole{left:80%;top:23%;opacity:.14}.lb-arrow{top:auto;bottom:8px;transform:none}.lb-prev{left:calc(50% - 55px)}.lb-next{right:calc(50% - 55px)}.lb-toolbar{top:8px}}
+@media(prefers-reduced-motion:reduce){.cosmos:before,.cosmic-hole .ring{animation:none}}
+
 </style>
 </head>
 <body>
+<div class="cosmos" aria-hidden="true"><div class="cosmic-hole"><div class="ring"></div><div class="shadow"></div></div></div>
 <div class="progress" id="progress"></div>
 <div class="wrap">
 <header class="topbar"><a class="logo" href="#top"><i>BH</i> / BLACK HOLE LAB</a><nav class="nav"><a href="#ppo">01 · PPO</a><a href="#mlp">02 · MLP</a><a href="#compare">03 · COMPARE</a><a href="#final">04 · TAKEAWAYS</a></nav><button class="mode" id="present">⛶ PRESENT</button></header>
@@ -36,7 +64,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 <div class="section-head"><div><div class="index">PART 01 / REINFORCEMENT LEARNING</div><h2>Learning by<br>interaction.</h2></div><p class="section-intro">PPO learns through rewards and repeated interaction with the environment. Here we separate its state-prediction experiment from the distinct adaptive solver-control experiment.</p></div>
 <div class="kpis reveal"><div class="kpi"><label>10-minute held-out RMSE</label><strong>0.2882</strong><small>State prediction · same five test rays</small></div><div class="kpi"><label>Training steps</label><strong>233,919</strong><small>600 s · stable_v1 run</small></div><div class="kpi"><label>1-minute best checkpoint</label><strong>0.3008</strong><small>Different configuration from 10-minute run</small></div><div class="kpi"><label>Adaptive PPO · mean RMSE</label><strong>4.27e−5</strong><small>Separate solver-control validation</small></div></div>
 <div class="chapter">A / Training behaviour</div><div class="grid reveal">
-<figure class="figure"><a href="research/figures/03_ppo_reward_timeline.png" target="_blank"><img loading="lazy" src="research/figures/03_ppo_reward_timeline.png" alt="PPO episode reward during training"></a><figcaption><b>Reward through training</b><span>10-minute run · reward is not accuracy</span></figcaption></figure>
+<figure class="figure"><a href="research/figures/03_ppo_reward_timeline.png"><img loading="lazy" src="research/figures/03_ppo_reward_timeline.png" alt="PPO episode reward during training"></a><figcaption><b>Reward through training</b><span>10-minute run · reward is not accuracy</span></figcaption></figure>
 <figure class="figure"><a href="research/figures/08_rl_validation_checkpoints.png" target="_blank"><img loading="lazy" src="research/figures/08_rl_validation_checkpoints.png" onerror="this.onerror=null;this.src='research/figures/03_ppo_reward_timeline.png'" alt="PPO validation checkpoints"></a><figcaption><b>Validation checkpoints</b><span>u and v validation RMSE · saved checkpoints</span></figcaption></figure></div>
 <div class="chapter">B / Held-out behaviour</div><div class="grid reveal"><figure class="figure"><a href="research/figures/16_ppo_ray_rmse.png" target="_blank"><img loading="lazy" src="research/figures/16_ppo_ray_rmse.png" onerror="this.onerror=null;this.src='research/figures/04_heldout_ray_comparison.png'" alt="PPO held-out error by ray"></a><figcaption><b>Held-out error by ray</b><span>Same plot type and scale as MLP</span></figcaption></figure>
 <figure class="figure"><a href="research/figures/13_ppo_component_errors.png" target="_blank"><img loading="lazy" src="research/figures/13_ppo_component_errors.png" onerror="this.onerror=null;this.src='research/figures/04_heldout_ray_comparison.png'" alt="PPO component error by ray"></a><figcaption><b>State-component error</b><span>Same diagnostic used in the MLP chapter</span></figcaption></figure>
@@ -101,11 +129,39 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 </main>
 <footer class="footer"><span>BLACK HOLE LAB / RESEARCH PRESENTATION</span><span>DATA-DRIVEN FIGURES · OFFLINE HTML</span><a href="research/README.md">FIGURE REPRODUCTION ↗</a></footer>
 </div>
+
+<div id="imageLightbox" role="dialog" aria-modal="true" aria-label="Expanded research figure">
+ <div class="lb-stage">
+  <div class="lb-toolbar"><button type="button" id="lbZoomOut" aria-label="Zoom out">−</button><button type="button" id="lbReset" aria-label="Reset zoom">RESET</button><button type="button" id="lbZoomIn" aria-label="Zoom in">+</button><span class="lb-count" id="lbCount"></span><button type="button" class="lb-close" id="lbClose" aria-label="Close image">×</button></div>
+  <button type="button" class="lb-arrow lb-prev" id="lbPrev" aria-label="Previous figure">‹</button>
+  <img id="lbImage" alt="">
+  <button type="button" class="lb-arrow lb-next" id="lbNext" aria-label="Next figure">›</button>
+ </div>
+</div>
+
 <script>
 (()=>{const bar=document.getElementById('progress');const update=()=>{const d=document.documentElement;bar.style.width=(d.scrollTop/(d.scrollHeight-d.clientHeight)*100)+'%'};addEventListener('scroll',update,{passive:true});update();
 const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
 const sections=[...document.querySelectorAll('main section[id]')],links=[...document.querySelectorAll('.nav a')];const navObs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-35% 0px -55% 0px'});sections.forEach(s=>navObs.observe(s));
+
 document.getElementById('present').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
+// Figure viewer: one accessible in-page lightbox, no new tabs.
+const links=[...document.querySelectorAll('.figure a:has(img)')],lb=document.getElementById('imageLightbox'),lbImg=document.getElementById('lbImage'),lbCount=document.getElementById('lbCount');
+let current=0,zoom=1,previousFocus=null;
+const setZoom=()=>lbImg.style.setProperty('--lb-zoom',zoom);
+const show=(i)=>{if(!links.length)return;current=(i+links.length)%links.length;const a=links[current],im=a.querySelector('img');lbImg.src=im.currentSrc||im.src;lbImg.alt=im.alt||a.closest('figure')?.querySelector('figcaption b')?.textContent||'Research figure';lbCount.textContent=(current+1)+' / '+links.length;zoom=1;setZoom();};
+const open=(i)=>{previousFocus=document.activeElement;show(i);lb.classList.add('open');document.body.style.overflow='hidden';document.getElementById('lbClose').focus();};
+const close=()=>{lb.classList.remove('open');document.body.style.overflow='';lbImg.removeAttribute('src');previousFocus?.focus?.();};
+links.forEach((a,i)=>a.addEventListener('click',e=>{e.preventDefault();open(i)}));
+document.getElementById('lbClose').addEventListener('click',close);
+document.getElementById('lbPrev').addEventListener('click',()=>show(current-1));
+document.getElementById('lbNext').addEventListener('click',()=>show(current+1));
+document.getElementById('lbZoomIn').addEventListener('click',()=>{zoom=Math.min(zoom+.2,3);setZoom()});
+document.getElementById('lbZoomOut').addEventListener('click',()=>{zoom=Math.max(zoom-.2,.6);setZoom()});
+document.getElementById('lbReset').addEventListener('click',()=>{zoom=1;setZoom()});
+lb.addEventListener('click',e=>{if(e.target===lb)close()});
+lb.addEventListener('wheel',e=>{if(!lb.classList.contains('open'))return;e.preventDefault();zoom=Math.max(.6,Math.min(3,zoom+(e.deltaY<0?.1:-.1)));setZoom()},{passive:false});
+document.addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')close();else if(e.key==='ArrowRight')show(current+1);else if(e.key==='ArrowLeft')show(current-1);else if(e.key==='+'||e.key==='='){zoom=Math.min(3,zoom+.2);setZoom()}else if(e.key==='-'){zoom=Math.max(.6,zoom-.2);setZoom()}});
 })();
 </script>
 </body></html>
