@@ -117,4 +117,64 @@ axes[1].set_xlabel("Reported value (native unit)")
 axes[1].set_title("Adaptive PPO · solver cost")
 save(fig, "06_adaptive_rl_validation.png")
 
+
+# 7 — Export the same source dataset for the offline HTML report.
+# Loading this local JS file works even when the HTML is opened via file://.
+import json
+
+mlp_rows = pd.read_csv(DATA / "mlp_training_history.csv")
+ppo_rows = pd.read_csv(DATA / "ppo_training_history.csv").sort_values("elapsed_seconds")
+ppo_rows["reward_ma"] = ppo_rows.episode_reward.rolling(20, min_periods=1).mean()
+validation_rows = (pd.read_csv(DATA / "ppo_validation_checkpoints.csv")
+                   .sort_values(["timesteps", "elapsed_seconds"])
+                   .drop_duplicates(subset=["timesteps"], keep="last"))
+ray_rows = pd.read_csv(DATA / "heldout_ray_metrics.csv")
+budget_rows = pd.read_csv(DATA / "ppo_budget_scenarios.csv")
+adaptive_rows = pd.read_csv(DATA / "adaptive_rl_validation.csv")
+summary = json.loads((DATA / "experiment_summary.json").read_text(encoding="utf-8"))
+
+def records(frame):
+    return frame.astype(object).where(pd.notna(frame), None).to_dict(orient="records")
+
+report_data = {
+    "mlp": [{"epoch": int(r.epoch), "train": float(r.train_mse),
+             "val": float(r.validation_mse),
+             "rollout": float(r.validation_rollout_normalized_rmse)}
+            for r in mlp_rows.itertuples()],
+    "ppoRaw": [{"t": float(r.elapsed_seconds), "steps": int(r.timesteps),
+                "reward": float(r.episode_reward)}
+               for r in ppo_rows.itertuples()],
+    "ppo": [{"t": float(r.elapsed_seconds), "reward": float(r.reward_ma)}
+            for r in ppo_rows.itertuples()],
+    "ppoValidation": [{"t": float(r.elapsed_seconds), "steps": int(r.timesteps),
+                       "u": float(r.u_validation_rmse), "v": float(r.v_validation_rmse)}
+                      for r in validation_rows.itertuples()],
+    "ray": [{"model": r.model, "id": int(r.test_ray_id),
+             "r0": float(r.closest_approach_rs), "score": float(r.normalized_rmse),
+             "u": float(r.u_rmse), "v": float(r.v_rmse)}
+            for r in ray_rows.itertuples()],
+    "budget": [{"label": r.budget, "t": float(r.seconds),
+                "y": float(r.normalized_test_rmse), "kind": r.status,
+                "low": None if pd.isna(r.lower_bound) else float(r.lower_bound),
+                "high": None if pd.isna(r.upper_bound) else float(r.upper_bound)}
+               for r in budget_rows.itertuples()],
+    "adaptive": records(adaptive_rows),
+    "initial": 0.46932063230553406,
+    "oneMin": summary["ppo_1min_best_test_rmse"],
+    "tenMin": summary["ppo_10min_test_rmse"],
+    "mlpBest": summary["mlp_best_validation_rollout_rmse"],
+    "mlpTest": summary["mlp_test_normalized_rmse"],
+    "mlpTime": summary["mlp_training_seconds"],
+    "mlpEpochs": summary["mlp_epochs"],
+    "mlpBestEpoch": summary["mlp_best_epoch"],
+    "ppoTenMinuteSeconds": summary["ppo_10min_training_seconds"],
+    "ppoTenMinuteSteps": summary["ppo_10min_timesteps"],
+    "oneMinFinal": summary["ppo_1min_final_test_rmse"],
+}
+(DATA.parent / "report_data.js").write_text(
+    "/* Generated from research/data CSV files. Do not edit by hand. */\\n"
+    "window.RESEARCH_DATA = " + json.dumps(report_data, separators=(",", ":")) + ";\\n",
+    encoding="utf-8",
+)
+
 print(f"Saved 6 research figures to: {OUT}")
