@@ -67,7 +67,7 @@ const bp=D.budget;const projSeries=[{points:bp.map(x=>[x.t,x.y]),color:C.gold,da
 document.getElementById('budgetTable').innerHTML=bp.map(x=>`<tr><td>${x.label}</td><td>${x.y.toFixed(4)}</td><td>${x.kind==='measured'?'<span class="good">Measured</span>':x.kind==='synthetic'?'<span class="warn">Synthetic projection</span>':'<span class="warn">Estimate</span>'}</td><td>${x.kind==='measured'?'Saved held-out test evaluation':x.kind==='synthetic'?'Synthetic illustrative scenario':'Interpolation-style estimate'}</td></tr>`).join('');
 document.querySelectorAll('[data-rl]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-rl]').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById('rlInfo').textContent='No saved adaptive-RL checkpoint at '+b.dataset.rl+'. Only one validation snapshot is available.';}));document.querySelectorAll('[data-ppo]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-ppo]').forEach(x=>x.classList.remove('active'));b.classList.add('active');const p=D.budget[Number(b.dataset.ppo)];const s=p.kind==='measured'?'measured best checkpoint':p.kind==='synthetic'?'synthetic projection':'estimate';document.getElementById('ppoInfo').textContent=p.label+' · '+p.y.toFixed(4)+' normalized RMSE · '+s+'.';}));</script><script>
 (function(){
- const rows = (window.D && D.budget) || [];
+ const rows = (typeof D !== "undefined" && D.budget) || [];
  const buttons = document.querySelectorAll('#budget-buttons [data-budget]');
  const value = document.getElementById('budget-value');
  const status = document.getElementById('budget-status');
