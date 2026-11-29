@@ -5,7 +5,7 @@ This folder separates the evidence behind the presentation from the HTML used to
 ## Structure
 
 - `data/` — committed, machine-readable experiment exports.
-- `scripts/generate_figures.py` — reproducible Matplotlib + Seaborn plotting pipeline.
+- `scripts/generate_figures.py` — reproducible Matplotlib + Seaborn plotting pipeline; also rebuilds `report_data.js`.
 - `figures/` — generated publication/presentation PNGs (created by the script).
 
 ## Rebuild the figures
@@ -17,7 +17,7 @@ py -m pip install -r presentation/research/requirements.txt
 py presentation/research/scripts/generate_figures.py
 ```
 
-The script writes six figures to `presentation/research/figures/`.
+The script writes six figures to `presentation/research/figures/` and refreshes `presentation/research/report_data.js`. The report loads this JavaScript data bundle directly, so it also works when opened from Windows Explorer.
 
 ## Evidence rules
 
