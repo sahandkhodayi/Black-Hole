@@ -1,0 +1,7 @@
+budget,seconds,normalized_test_rmse,status,lower_bound,upper_bound
+10 sec,10,0.385,estimated,,
+1 min,60,0.3007988936216651,measured,,
+10 min,600,0.28818039687450775,measured,,
+1 hour,3600,0.22,synthetic,,
+24 hours,86400,0.12,synthetic,,
+10 days,864000,0.055,synthetic,,
