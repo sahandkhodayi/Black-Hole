@@ -172,9 +172,10 @@ report_data = {
     "oneMinFinal": summary["ppo_1min_final_test_rmse"],
 }
 (DATA.parent / "report_data.js").write_text(
-    "/* Generated from research/data CSV files. Do not edit by hand. */\\n"
-    "window.RESEARCH_DATA = " + json.dumps(report_data, separators=(",", ":")) + ";\\n",
+    "/* Generated from research/data CSV files. Do not edit by hand. */\n"
+    "window.RESEARCH_DATA = " + json.dumps(report_data, separators=(",", ":")) + ";\n",
     encoding="utf-8",
 )
 
 print(f"Saved 6 research figures to: {OUT}")
+print(f"Updated HTML dataset bundle: {DATA.parent / 'report_data.js'}")
