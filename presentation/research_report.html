@@ -13,7 +13,7 @@
 .dataset-strip{border:1px solid #315845;background:#0d1b1a;color:#9ee0c1;padding:11px 14px;font:10px var(--mono);letter-spacing:.04em}
 @media(max-width:900px){.generated-grid{grid-template-columns:1fr}}
 </style></head><body><div class="wrap">
-<header class="top"><div class="brand"><b>BH</b> BLACK HOLE LAB <span style="color:#667c94">/ RESEARCH REPORT</span></div><nav><a href="#learning">Learning</a><a href="#comparison">Test results</a><a href="#budgets">Training budgets</a><a href="#method">Method</a><a href="#research-pack">Research pack</a></nav><span class="tag">SAVED EXPERIMENTS · 2026</span></header>
+<header class="top"><div class="brand"><b>BH</b> BLACK HOLE LAB <span style="color:#667c94">/ RESEARCH REPORT</span></div><nav><a href="#learning">Learning</a><a href="#comparison">Test results</a><a href="#budgets">Training budgets</a><a href="#method">Method</a><a href="#research-pack">Research pack</a><a href="#generated-analysis">Plots</a></nav><span class="tag">SAVED EXPERIMENTS · 2026</span></header>
 <section class="hero"><div><p class="eyebrow">SCHWARZSCHILD PHOTON DYNAMICS · EXPERIMENTAL REPORT</p><h1>Can learning<br>follow <em>curved light?</em></h1><p class="lede">A numerical black-hole laboratory comparing learned photon dynamics with a high-accuracy DOP853 reference. This report turns the project’s saved training histories, validation checkpoints, per-ray metrics and plots into one readable research story.</p><p class="meta">u″ + u = 3/2 u² &nbsp;·&nbsp; u = 1/r &nbsp;·&nbsp; rₛ = 1 &nbsp;·&nbsp; DOP853 REFERENCE</p></div>
 <div class="scene"><div class="stars"></div><div class="disk back"></div><div class="disk"></div><div class="hole"></div><div class="ring"></div><div class="scene-label one">EVENT HORIZON<strong>r = 1 rₛ</strong></div><div class="scene-label two">PHOTON SPHERE<strong>r = 1.5 rₛ</strong></div><div class="scene-foot">SCHWARZSCHILD SPACETIME · NORMALIZED UNITS</div></div></section>
 <div class="kpis">
@@ -58,7 +58,22 @@
 py presentation/research/scripts/generate_figures.py</pre><p class="sub">The script produces six charts in <code>presentation/research/figures/</code>: MLP learning curves, rollout validation, PPO reward timeline, held-out ray comparison, training-budget scenario, and adaptive-RL validation.</p><p class="sub"><a href="research/README.md">Research pack README</a> · <a href="research/scripts/generate_figures.py">Matplotlib + Seaborn source</a> · <a href="research/data/experiment_summary.json">Experiment summary JSON</a> · <a href="research/data/ppo_budget_scenarios.csv">Budget data CSV</a></p></div>
 <div class="callout"><strong>Evidence discipline:</strong> measured checkpoints, validation snapshots, and scenario estimates are different evidence types. The 10-second / 1-hour / 1-day / 10-day PPO budget values are estimates; the 1-minute and 10-minute values are saved measurements from different configurations. Adaptive solver-control metrics are a separate experiment from state prediction.</div>
 </section>
-\n<footer class="foot"><span>BLACK HOLE LAB · RESEARCH REPORT · GENERATED FROM TRACKED REPOSITORY ARTIFACTS</span><span>Offline HTML · no training starts when this page opens</span></footer>
+\n
+<section class="block" id="generated-analysis">
+  <div class="section-head"><div><div class="index">05 / GENERATED ANALYSIS · MATPLOTLIB + SEABORN</div><h2>The plots behind the results.</h2><p>These six figures are rebuilt from the committed CSV dataset. The same dataset powers the interactive charts and headline metrics above.</p></div><span class="pill">CSV-DRIVEN FIGURES</span></div>
+  <div class="dataset-strip" id="dataset-status">Research dataset · loading…</div>
+  <div class="generated-grid">
+    <figure class="generated-card"><a href="research/figures/01_mlp_learning_curves.png" target="_blank" rel="noopener"><img loading="lazy" src="research/figures/01_mlp_learning_curves.png" alt="MLP training and validation learning curves"></a><figcaption><b>01 · MLP learning curves</b><span>Training vs validation MSE · logarithmic scale</span></figcaption></figure>
+    <figure class="generated-card"><a href="research/figures/02_mlp_rollout_validation.png" target="_blank" rel="noopener"><img loading="lazy" src="research/figures/02_mlp_rollout_validation.png" alt="MLP autoregressive validation error"></a><figcaption><b>02 · Full-trajectory validation</b><span>Autoregressive RMSE · best checkpoint marked</span></figcaption></figure>
+    <figure class="generated-card"><a href="research/figures/03_ppo_reward_timeline.png" target="_blank" rel="noopener"><img loading="lazy" src="research/figures/03_ppo_reward_timeline.png" alt="PPO reward over the ten-minute run"></a><figcaption><b>03 · PPO reward timeline</b><span>Saved observations + 20-observation moving average</span></figcaption></figure>
+    <figure class="generated-card"><a href="research/figures/04_heldout_ray_comparison.png" target="_blank" rel="noopener"><img loading="lazy" src="research/figures/04_heldout_ray_comparison.png" alt="MLP and PPO error by held-out test ray"></a><figcaption><b>04 · Held-out ray comparison</b><span>MLP vs PPO · same five unseen trajectories</span></figcaption></figure>
+    <figure class="generated-card"><a href="research/figures/05_ppo_budget_scenarios.png" target="_blank" rel="noopener"><img loading="lazy" src="research/figures/05_ppo_budget_scenarios.png" alt="PPO error across measured and projected training budgets"></a><figcaption><b>05 · Training-budget scenarios</b><span>Measured checkpoints vs illustrative projections</span></figcaption></figure>
+    <figure class="generated-card"><a href="research/figures/06_adaptive_rl_validation.png" target="_blank" rel="noopener"><img loading="lazy" src="research/figures/06_adaptive_rl_validation.png" alt="Adaptive RL validation accuracy and solver cost"></a><figcaption><b>06 · Adaptive RL validation</b><span>Accuracy metrics and computational cost</span></figcaption></figure>
+  </div>
+  <div class="callout"><strong>Rebuild everything:</strong> <code>py presentation/research/scripts/generate_figures.py</code> regenerates the six PNGs and refreshes <code>presentation/research/report_data.js</code> from the CSV files.</div>
+</section>
+
+<footer class="foot"><span>BLACK HOLE LAB · RESEARCH REPORT · GENERATED FROM TRACKED REPOSITORY ARTIFACTS</span><span>Offline HTML · no training starts when this page opens</span></footer>
 </div>
 <script src="research/report_data.js"></script>
 <script>
