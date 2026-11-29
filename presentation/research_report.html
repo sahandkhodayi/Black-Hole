@@ -24,7 +24,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 
 /* Cinematic, low-cost spacetime backdrop */
 body{isolation:isolate}
-.cosmos{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:.78}
+.wrap{position:relative;z-index:1}
+.cosmos{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.78}
 .cosmos:before{content:"";position:absolute;inset:-20%;background-image:radial-gradient(1px 1px at 8% 18%,#fff9 50%,transparent 100%),radial-gradient(1px 1px at 22% 72%,#9bdcffaa 50%,transparent 100%),radial-gradient(1.5px 1.5px at 78% 28%,#fff8 50%,transparent 100%),radial-gradient(1px 1px at 91% 81%,#fff9 50%,transparent 100%),radial-gradient(1px 1px at 63% 62%,#c9e7ff99 50%,transparent 100%),radial-gradient(1px 1px at 43% 12%,#fff8 50%,transparent 100%);background-size:480px 420px;animation:star-drift 100s linear infinite}
 .cosmos:after{content:"";position:absolute;width:min(75vw,850px);height:min(75vw,850px);left:50%;top:16%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at center,#ff9d4510 0 13%,#67c9ff0c 19%,transparent 56%);filter:blur(18px)}
 .cosmic-hole{position:absolute;width:min(42vw,480px);height:min(42vw,480px);left:78%;top:30%;transform:translate(-50%,-50%);opacity:.25;filter:drop-shadow(0 0 38px #ff9f4b22)}
@@ -154,13 +155,13 @@ const sections=[...document.querySelectorAll('main section[id]')],links=[...docu
 
 document.getElementById('present').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
 // Figure viewer: one accessible in-page lightbox, no new tabs.
-const links=[...document.querySelectorAll('.figure a:has(img)')],lb=document.getElementById('imageLightbox'),lbImg=document.getElementById('lbImage'),lbCount=document.getElementById('lbCount');
+const figureLinks=[...document.querySelectorAll('.figure a')].filter(a=>a.querySelector('img')),lb=document.getElementById('imageLightbox'),lbImg=document.getElementById('lbImage'),lbCount=document.getElementById('lbCount');
 let current=0,zoom=1,previousFocus=null;
 const setZoom=()=>lbImg.style.setProperty('--lb-zoom',zoom);
-const show=(i)=>{if(!links.length)return;current=(i+links.length)%links.length;const a=links[current],im=a.querySelector('img');lbImg.src=im.currentSrc||im.src;lbImg.alt=im.alt||a.closest('figure')?.querySelector('figcaption b')?.textContent||'Research figure';lbCount.textContent=(current+1)+' / '+links.length;zoom=1;setZoom();};
+const show=(i)=>{if(!figureLinks.length)return;current=(i+figureLinks.length)%figureLinks.length;const a=figureLinks[current],im=a.querySelector('img');lbImg.src=im.currentSrc||im.src;lbImg.alt=im.alt||a.closest('figure')?.querySelector('figcaption b')?.textContent||'Research figure';lbCount.textContent=(current+1)+' / '+figureLinks.length;zoom=1;setZoom();};
 const open=(i)=>{previousFocus=document.activeElement;show(i);lb.classList.add('open');document.body.style.overflow='hidden';document.getElementById('lbClose').focus();};
 const close=()=>{lb.classList.remove('open');document.body.style.overflow='';lbImg.removeAttribute('src');previousFocus?.focus?.();};
-links.forEach((a,i)=>a.addEventListener('click',e=>{e.preventDefault();open(i)}));
+figureLinks.forEach((a,i)=>a.addEventListener('click',e=>{e.preventDefault();open(i)}));
 document.getElementById('lbClose').addEventListener('click',close);
 document.getElementById('lbPrev').addEventListener('click',()=>show(current-1));
 document.getElementById('lbNext').addEventListener('click',()=>show(current+1));
