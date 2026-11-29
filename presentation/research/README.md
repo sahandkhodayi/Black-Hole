@@ -1,31 +1,46 @@
 # Black Hole Lab — research presentation pack
 
-This folder separates the evidence behind the presentation from the HTML used to show it.
+The presentation is split into two visual sections: **RL** and **Neural Networks**.
 
 ## Structure
 
-- `data/` — committed, machine-readable experiment exports.
-- `scripts/generate_figures.py` — reproducible Matplotlib + Seaborn plotting pipeline; also rebuilds `report_data.js`.
-- `figures/` — generated publication/presentation PNGs (created by the script).
+- `data/` — committed experiment exports used as the source of truth.
+- `scripts/generate_figures.py` — reproducible Matplotlib + Seaborn pipeline.
+- `figures/` — PNG figures embedded in `../research_report.html`.
 
 ## Rebuild the figures
 
-From the repository root:
+From the repository root in Windows PowerShell:
 
 ```powershell
 py -m pip install -r presentation/research/requirements.txt
 py presentation/research/scripts/generate_figures.py
+start presentation/research_report.html
 ```
 
-The script writes six figures to `presentation/research/figures/` and refreshes `presentation/research/report_data.js`. The report loads this JavaScript data bundle directly, so it also works when opened from Windows Explorer.
+The script creates **12 figures** in `presentation/research/figures/` and refreshes `report_data.js` from the same CSV source data. The presentation HTML is offline-friendly and displays the PNGs directly.
+
+## What the figures show
+
+### RL
+- PPO episode-reward timeline.
+- Saved PPO validation checkpoints.
+- 10-second to 10-day PPO training-budget timeline.
+- Adaptive solver-control accuracy and computational cost.
+
+### Neural networks
+- MLP training and validation loss.
+- Full-trajectory rollout error.
+- MLP vs PPO error on the same five held-out rays.
+- State-component error, error vs closest approach, and a model-by-ray heatmap.
+- Saved trajectory comparison visuals.
 
 ## Evidence rules
 
-- MLP learning history and PPO reward observations are exported from saved experiment logs.
-- Held-out model metrics use the same five test rays: 4, 27, 1, 13, 8.
-- The 1-minute and 10-minute PPO checkpoints are measured, but came from different configurations; they are not a controlled scaling experiment.
-- 10-second, 1-hour, 1-day and 10-day budget points are illustrative scenarios, not completed training runs.
-- Adaptive PPO metrics are a separate solver-control validation snapshot. They must not be compared as if they were state-prediction PPO results.
-- A DOP853 numerical integration is the reference trajectory; it is not an analytic exact solution.
+- The 1-minute and 10-minute PPO test checkpoints are measured but use different configurations; they are not a controlled scaling experiment.
+- The 10-second point is an estimate. The 1-hour, 24-hour and 10-day points are illustrative scenarios, not completed training runs.
+- Adaptive PPO is a separate solver-control experiment. Only one validation snapshot is available; there is no adaptive-RL duration timeline.
+- Held-out state-prediction model metrics use the same five rays: 4, 27, 1, 13, 8.
+- DOP853 is the numerical reference integrator, not an analytic exact solution.
 
-See [the interactive report](../research_report.html) for the presentation view.
+Open [the presentation](../research_report.html) from the repository or locally.
