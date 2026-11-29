@@ -1,0 +1,6 @@
+metric,value,unit,status
+mean_normalized_rmse,0.000042745,dimensionless,validation snapshot
+worst_ray_normalized_rmse,0.000054619,dimensionless,validation snapshot
+mean_integration_steps,44.25,steps,validation snapshot
+function_evaluations,177,evaluations,validation snapshot
+mean_inference_time,29.01,ms,validation snapshot
