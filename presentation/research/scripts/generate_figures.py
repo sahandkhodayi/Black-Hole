@@ -361,5 +361,37 @@ mlp_statuses = ["projected"] * 6
 for i in range(6):
     make_budget_curve("MLP", i, horizons, mlp_endpoints, mlp_anchors, mlp_statuses, "#287f9e", "24_mlp")
 
-print(f"Saved 29 presentation figures to: {OUT}")
+
+# 30 — Paired component diagnostic: aggregate u/v errors for both models.
+component_rows = rays.melt(id_vars=["model", "test_ray_id"],
+    value_vars=["u_rmse", "v_rmse"], var_name="component", value_name="rmse")
+component_rows["component"] = component_rows.component.map({"u_rmse":"u", "v_rmse":"v"})
+component_summary = (component_rows.groupby(["model", "component"], as_index=False)
+                     .rmse.mean())
+fig, ax = plt.subplots(figsize=(9.5, 5.5))
+sns.barplot(data=component_summary, x="component", y="rmse", hue="model",
+            order=["u", "v"], hue_order=["MLP", "PPO"], errorbar=None,
+            palette={"MLP":"#287f9e", "PPO":"#d18a36"}, ax=ax)
+ax.set_yscale("log")
+ax.set(xlabel="Predicted state component", ylabel="Mean component RMSE · log scale",
+       title="Which part of the state is harder to predict?")
+ax.legend(title="Model")
+save(fig, "30_model_component_comparison.png")
+
+# 31 — Per-ray relative error: ratio is computed from the actual held-out metrics.
+paired = rays.pivot(index="test_ray_id", columns="model", values="normalized_rmse").reset_index()
+paired["ppo_to_mlp"] = paired["PPO"] / paired["MLP"]
+fig, ax = plt.subplots(figsize=(10, 5.5))
+bars = ax.bar(paired.test_ray_id.astype(str), paired.ppo_to_mlp,
+              color=["#d18a36" if v >= 1 else "#287f9e" for v in paired.ppo_to_mlp])
+ax.axhline(1, color="#293746", lw=1.5, ls="--", label="Equal error")
+for bar, value in zip(bars, paired.ppo_to_mlp):
+    ax.annotate(f"{value:.1f}×", (bar.get_x()+bar.get_width()/2, bar.get_height()),
+                xytext=(0, 5), textcoords="offset points", ha="center", fontsize=10)
+ax.set(xlabel="Held-out test ray", ylabel="PPO RMSE ÷ MLP RMSE",
+       title="Per-ray error ratio · actual held-out results")
+ax.legend()
+save(fig, "31_per_ray_error_ratio.png")
+
+print(f"Saved 31 presentation figures to: {OUT}")
 print(f"Updated offline data bundle: {DATA.parent / 'report_data.js'}")
