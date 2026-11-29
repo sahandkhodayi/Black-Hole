@@ -1,6 +1,6 @@
 # Black Hole Lab — research presentation pack
 
-The presentation is split into two visual sections: **RL** and **Neural Networks**.
+The presentation is designed as a live talk: a cinematic opening, matching **PPO** and **MLP** experiment chapters, a same-five-ray comparison, and a visual conclusion.
 
 ## Structure
 
@@ -18,7 +18,7 @@ py presentation/research/scripts/generate_figures.py
 start presentation/research_report.html
 ```
 
-The script creates **12 figures** in `presentation/research/figures/` and refreshes `report_data.js` from the same CSV source data. The presentation HTML is offline-friendly and displays the PNGs directly.
+The script creates **15 figures** in `presentation/research/figures/` and refreshes `report_data.js` from the same CSV source data. The presentation HTML is offline-friendly and displays the PNGs directly.
 
 ## What the figures show
 
@@ -32,7 +32,7 @@ The script creates **12 figures** in `presentation/research/figures/` and refres
 - MLP training and validation loss.
 - Full-trajectory rollout error.
 - MLP vs PPO error on the same five held-out rays.
-- State-component error, error vs closest approach, and a model-by-ray heatmap.
+- Matched PPO and MLP state-component error and error-vs-closest-approach diagnostics, plus a model-by-ray heatmap.
 - Saved trajectory comparison visuals.
 
 ## Evidence rules
