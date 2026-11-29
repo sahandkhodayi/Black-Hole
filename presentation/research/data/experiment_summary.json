@@ -1,0 +1,20 @@
+{
+  "mlp_test_normalized_rmse": 0.04115074891052926,
+  "mlp_best_validation_rollout_rmse": 0.004059234272238627,
+  "mlp_best_epoch": 130,
+  "mlp_epochs": 160,
+  "mlp_training_seconds": 68.1483481000032,
+  "ppo_1min_best_test_rmse": 0.3007988936216651,
+  "ppo_1min_final_test_rmse": 0.4931384365797533,
+  "ppo_10min_test_rmse": 0.28818039687450775,
+  "ppo_10min_training_seconds": 600.0306113999977,
+  "ppo_10min_timesteps": 233919,
+  "test_ray_ids": [
+    4,
+    27,
+    1,
+    13,
+    8
+  ],
+  "note": "Budget rows marked estimated are scenarios, not executed training runs. PPO 1-minute and 10-minute experiments use different configurations."
+}
