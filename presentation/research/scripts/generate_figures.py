@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Rebuild the Black Hole Lab research figures from committed CSV exports.
+"""Generate presentation-grade research figures from the tracked experiment CSVs.
 
 Run from the repository root:
-    python presentation/research/scripts/generate_figures.py
-
-Dependencies: pandas, matplotlib, seaborn, numpy
-All figures are saved under presentation/research/figures/.
+    py presentation/research/scripts/generate_figures.py
+Requires: numpy, pandas, matplotlib, seaborn
 """
 from pathlib import Path
+import json
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -20,13 +19,10 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 sns.set_theme(style="whitegrid", context="talk", palette="deep")
 plt.rcParams.update({
-    "figure.dpi": 140,
-    "savefig.dpi": 220,
-    "axes.titleweight": "bold",
-    "axes.spines.top": False,
-    "axes.spines.right": False,
-    "legend.frameon": False,
-    "font.family": "DejaVu Sans",
+    "figure.dpi": 140, "savefig.dpi": 220, "axes.titleweight": "bold",
+    "axes.spines.top": False, "axes.spines.right": False,
+    "legend.frameon": False, "font.family": "DejaVu Sans",
+    "axes.labelsize": 11, "axes.titlesize": 15,
 })
 
 def save(fig, name):
@@ -34,147 +30,208 @@ def save(fig, name):
     fig.savefig(OUT / name, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
-# 1 — MLP training and validation loss
 mlp = pd.read_csv(DATA / "mlp_training_history.csv")
-fig, ax = plt.subplots(figsize=(10, 6))
-ax.plot(mlp.epoch, mlp.train_mse, label="Training MSE", lw=2.4)
-ax.plot(mlp.epoch, mlp.validation_mse, label="Validation MSE", lw=2.4)
-ax.set(yscale="log", xlabel="Epoch", ylabel="Mean squared error",
-       title="MLP learning curves")
+ppo = pd.read_csv(DATA / "ppo_training_history.csv").sort_values("elapsed_seconds")
+rays = pd.read_csv(DATA / "heldout_ray_metrics.csv")
+budget = pd.read_csv(DATA / "ppo_budget_scenarios.csv")
+adaptive = pd.read_csv(DATA / "adaptive_rl_validation.csv")
+checkpoints = pd.read_csv(DATA / "ppo_validation_checkpoints.csv")
+summary = json.loads((DATA / "experiment_summary.json").read_text(encoding="utf-8"))
+
+# 01 — MLP learning curves
+fig, ax = plt.subplots(figsize=(10, 5.8))
+ax.plot(mlp.epoch, mlp.train_mse, lw=2.5, label="Training MSE")
+ax.plot(mlp.epoch, mlp.validation_mse, lw=2.5, label="Validation MSE")
+ax.set(yscale="log", xlabel="Epoch", ylabel="Mean squared error", title="MLP · one-step learning curves")
 ax.legend()
 save(fig, "01_mlp_learning_curves.png")
 
-# 2 — Autoregressive validation score, which is more informative than one-step loss
-fig, ax = plt.subplots(figsize=(10, 6))
-ax.plot(mlp.epoch, mlp.validation_rollout_normalized_rmse, color="#7b61a8", lw=2.2)
+# 02 — Autoregressive rollout validation
+fig, ax = plt.subplots(figsize=(10, 5.8))
+ax.plot(mlp.epoch, mlp.validation_rollout_normalized_rmse, color="#7255a6", lw=2.3)
 best = mlp.loc[mlp.validation_rollout_normalized_rmse.idxmin()]
-ax.scatter([best.epoch], [best.validation_rollout_normalized_rmse],
-           s=100, color="#168c75", zorder=4, label=f"Best: epoch {int(best.epoch)}")
-ax.annotate(f"{best.validation_rollout_normalized_rmse:.5f}",
-            (best.epoch, best.validation_rollout_normalized_rmse),
-            xytext=(12, 14), textcoords="offset points", weight="bold")
-ax.set(xlabel="Epoch", ylabel="Normalized rollout RMSE",
-       title="MLP full-trajectory validation")
-ax.legend()
+ax.scatter([best.epoch], [best.validation_rollout_normalized_rmse], s=110, color="#168c75", zorder=4)
+ax.axvline(best.epoch, color="#168c75", ls=":", alpha=.75)
+ax.annotate(f"Best checkpoint · epoch {int(best.epoch)}\nRMSE {best.validation_rollout_normalized_rmse:.5f}",
+            (best.epoch, best.validation_rollout_normalized_rmse), xytext=(16, 25),
+            textcoords="offset points", fontsize=10, weight="bold",
+            arrowprops={"arrowstyle":"->","color":"#168c75"})
+ax.set(xlabel="Epoch", ylabel="Normalized rollout RMSE", title="MLP · full-trajectory validation")
 save(fig, "02_mlp_rollout_validation.png")
 
-# 3 — PPO reward: raw observations + moving average
-ppo = pd.read_csv(DATA / "ppo_training_history.csv").sort_values("elapsed_seconds")
+# 03 — PPO reward timeline
 ppo["reward_ma"] = ppo.episode_reward.rolling(20, min_periods=1).mean()
-fig, ax = plt.subplots(figsize=(11, 6))
-ax.scatter(ppo.elapsed_seconds, ppo.episode_reward, s=11, alpha=.22,
-           color="#7890a8", label="Saved reward observations")
-ax.plot(ppo.elapsed_seconds, ppo.reward_ma, lw=2.6, color="#d17b28",
-        label="20-observation moving average")
-ax.set(xlabel="Elapsed training time (s)", ylabel="Episode reward",
-       title="PPO training signal · 10-minute run")
+fig, ax = plt.subplots(figsize=(11, 5.8))
+ax.scatter(ppo.elapsed_seconds, ppo.episode_reward, s=12, alpha=.22, color="#8295aa", label="Saved episode rewards")
+ax.plot(ppo.elapsed_seconds, ppo.reward_ma, lw=2.7, color="#d17b28", label="20-observation moving average")
+ax.set(xlabel="Elapsed training time (s)", ylabel="Episode reward", title="PPO · training signal over the saved 10-minute run")
 ax.legend()
 save(fig, "03_ppo_reward_timeline.png")
 
-# 4 — Held-out trajectory comparison; logarithmic scale preserves difficult/easy rays
-rays = pd.read_csv(DATA / "heldout_ray_metrics.csv")
-fig, ax = plt.subplots(figsize=(11, 6))
-sns.barplot(data=rays, x="test_ray_id", y="normalized_rmse", hue="model",
-            errorbar=None, ax=ax, palette={"MLP": "#287f9e", "PPO": "#d18a36"})
+# 04 — Per-ray MLP vs PPO
+fig, ax = plt.subplots(figsize=(10.5, 5.8))
+sns.barplot(data=rays, x="test_ray_id", y="normalized_rmse", hue="model", errorbar=None,
+            palette={"MLP":"#287f9e","PPO":"#d18a36"}, ax=ax)
 ax.set_yscale("log")
-ax.set(xlabel="Held-out test ray ID", ylabel="Normalized RMSE (log scale)",
-       title="Autoregressive error on the same five unseen rays")
+ax.set(xlabel="Held-out test ray", ylabel="Normalized RMSE · log scale",
+       title="Same five unseen trajectories · model comparison")
 ax.legend(title="Model")
 save(fig, "04_heldout_ray_comparison.png")
 
-# 5 — PPO wall-clock budget. Measured and scenario points are deliberately distinct.
-budget = pd.read_csv(DATA / "ppo_budget_scenarios.csv")
+# 05 — Budget timeline: measured observations vs clearly labeled scenarios
 measured = budget[budget.status == "measured"]
-scenario = budget[budget.status == "estimated"]
+scenario = budget[budget.status != "measured"]
 fig, ax = plt.subplots(figsize=(11, 6))
-ax.plot(measured.seconds, measured.normalized_test_rmse, "o-",
-        lw=2.8, ms=9, color="#168c75", label="Measured checkpoints")
-ax.plot(budget.seconds, budget.normalized_test_rmse, "--",
-        lw=2, color="#d18a36", alpha=.9, label="Illustrative scenario path")
-if {"lower_bound", "upper_bound"}.issubset(scenario.columns):
-    ax.fill_between(scenario.seconds, scenario.lower_bound, scenario.upper_bound,
-                    color="#d18a36", alpha=.15, label="Scenario range")
+ax.plot(measured.seconds, measured.normalized_test_rmse, "o-", lw=3, ms=9,
+        color="#168c75", label="Measured checkpoints")
+ax.scatter(scenario.seconds, scenario.normalized_test_rmse, s=95, marker="D",
+           color="#d18a28", label="Estimate / illustrative scenarios", zorder=4)
+ax.plot(budget.seconds, budget.normalized_test_rmse, "--", lw=1.8,
+        color="#d18a28", alpha=.7, label="Scenario path · not measured")
 for row in budget.itertuples():
     ax.annotate(row.budget, (row.seconds, row.normalized_test_rmse),
-                xytext=(0, 11), textcoords="offset points", ha="center", fontsize=9)
+                xytext=(0, 12), textcoords="offset points", ha="center", fontsize=9)
 ax.set_xscale("log")
-ax.set(xlabel="Training budget (seconds, logarithmic)", ylabel="Mean normalized test RMSE",
-       title="PPO training-budget comparison")
-ax.legend()
+ax.set(xlabel="Training budget · wall-clock (log scale)", ylabel="Mean normalized test RMSE",
+       title="PPO · measured checkpoints and longer-budget scenarios")
+ax.legend(fontsize=9)
 save(fig, "05_ppo_budget_scenarios.png")
 
-# 6 — Adaptive RL solver validation snapshot. Keep units explicit.
-adaptive = pd.read_csv(DATA / "adaptive_rl_validation.csv")
-fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-err = adaptive[adaptive.metric.str.contains("rmse")]
-axes[0].barh(err.metric.str.replace("_", " "), err.value, color=["#287f9e", "#d18a36"])
-axes[0].set_xscale("log")
-axes[0].set_xlabel("Normalized RMSE (log scale)")
-axes[0].set_title("Adaptive PPO · accuracy")
-cost = adaptive[adaptive.metric.isin(["mean_integration_steps", "function_evaluations", "mean_inference_time"])]
-axes[1].barh(cost.metric.str.replace("_", " "), cost.value, color="#168c75")
-axes[1].set_xlabel("Reported value (native unit)")
-axes[1].set_title("Adaptive PPO · solver cost")
+# 06 — Adaptive solver-control snapshot; keep unlike units in separate panels
+def metric(name):
+    row = adaptive.loc[adaptive.metric == name, "value"]
+    return float(row.iloc[0]) if len(row) else np.nan
+fig, axes = plt.subplots(1, 2, figsize=(12, 5.3))
+names = ["mean_normalized_rmse", "worst_ray_normalized_rmse"]
+labels = ["Mean ray", "Worst ray"]
+axes[0].bar(labels, [metric(n) for n in names], color=["#287f9e", "#d18a36"])
+axes[0].set_yscale("log")
+axes[0].set_ylabel("Normalized RMSE · log scale")
+axes[0].set_title("Validation accuracy")
+axes[1].bar(["RK4 steps", "Function evals"],
+            [metric("mean_integration_steps"), metric("function_evaluations")],
+            color=["#287f9e", "#168c75"])
+axes[1].set_ylabel("Count")
+axes[1].set_title("Solver work")
+fig.suptitle(f"Adaptive PPO · one validation snapshot · policy inference {metric('mean_inference_time'):.2f} ms",
+             fontsize=15, weight="bold")
 save(fig, "06_adaptive_rl_validation.png")
 
+# 07 — New: explicit timeline view with status encoding
+fig, ax = plt.subplots(figsize=(12, 4.8))
+x = budget.seconds.to_numpy()
+y = budget.normalized_test_rmse.to_numpy()
+for row in budget.itertuples():
+    color = "#168c75" if row.status == "measured" else "#d18a28"
+    marker = "o" if row.status == "measured" else "D"
+    ax.scatter(row.seconds, row.normalized_test_rmse, s=125, color=color, marker=marker, zorder=5)
+    ax.annotate(f"{row.budget}\n{row.normalized_test_rmse:.3f}",
+                (row.seconds, row.normalized_test_rmse), xytext=(0, 16),
+                textcoords="offset points", ha="center", fontsize=9, weight="bold")
+ax.plot(x, y, color="#8a98a8", ls="--", lw=1.8, alpha=.7)
+ax.set_xscale("log")
+ax.set(xlabel="Wall-clock training budget · logarithmic scale",
+       ylabel="Mean normalized test RMSE", title="PPO budget timeline · observation status matters")
+ax.text(.02, .03, "● measured     ◆ estimate / illustrative scenario", transform=ax.transAxes, fontsize=9)
+save(fig, "07_rl_budget_timeline.png")
 
-# 7 — Export the same source dataset for the offline HTML report.
-# Loading this local JS file works even when the HTML is opened via file://.
-import json
+# 08 — New: saved validation checkpoints by training timesteps
+checkpoints = checkpoints.sort_values("timesteps").drop_duplicates("timesteps", keep="last")
+fig, ax = plt.subplots(figsize=(10.5, 5.8))
+ax.plot(checkpoints.timesteps, checkpoints.u_validation_rmse, "o-", lw=2.5, ms=7, label="u validation RMSE")
+ax.plot(checkpoints.timesteps, checkpoints.v_validation_rmse, "s-", lw=2.5, ms=7, label="v validation RMSE")
+ax.set(xlabel="Training timesteps", ylabel="Validation RMSE",
+       title="PPO · saved validation checkpoints")
+ax.legend()
+save(fig, "08_rl_validation_checkpoints.png")
 
+# 09 — New: adaptive RL work/accuracy dashboard
+fig, axes = plt.subplots(1, 3, figsize=(13, 4.7))
+axes[0].bar(["Mean", "Worst"], [metric("mean_normalized_rmse"), metric("worst_ray_normalized_rmse")],
+            color=["#287f9e", "#d18a28"])
+axes[0].set_yscale("log"); axes[0].set_title("Accuracy"); axes[0].set_ylabel("Normalized RMSE")
+axes[1].bar(["RK4 steps", "RHS evals"],
+            [metric("mean_integration_steps"), metric("function_evaluations")],
+            color=["#287f9e", "#168c75"])
+axes[1].set_title("Numerical work"); axes[1].set_ylabel("Count")
+axes[2].bar(["Policy"], [metric("mean_inference_time")], color="#7255a6")
+axes[2].set_title("Inference"); axes[2].set_ylabel("Milliseconds")
+fig.suptitle("Adaptive solver control · single saved validation snapshot", weight="bold")
+save(fig, "09_adaptive_rl_dashboard.png")
+
+# 10 — New: state-component errors for each held-out ray
+long = rays.melt(id_vars=["model", "test_ray_id"], value_vars=["u_rmse", "v_rmse"],
+                 var_name="component", value_name="rmse")
+long["component"] = long.component.map({"u_rmse":"u error", "v_rmse":"v error"})
+fig, ax = plt.subplots(figsize=(11, 5.8))
+sns.barplot(data=long, x="test_ray_id", y="rmse", hue="component",
+            errorbar=None, palette={"u error":"#287f9e","v error":"#d18a36"},
+            ax=ax)
+ax.set_yscale("log")
+ax.set(xlabel="Held-out ray", ylabel="Component RMSE · log scale",
+       title="MLP · state-component error by trajectory")
+ax.legend(title="State component")
+save(fig, "10_nn_component_errors.png")
+
+# 11 — New: error vs closest approach (hard-ray diagnostic)
+fig, ax = plt.subplots(figsize=(10.5, 5.8))
+sns.scatterplot(data=rays, x="closest_approach_rs", y="normalized_rmse",
+                hue="model", style="model", s=150,
+                palette={"MLP":"#287f9e","PPO":"#d18a36"}, ax=ax)
+for row in rays.itertuples():
+    if row.test_ray_id == 27:
+        ax.annotate("Ray 27 · closest approach", (row.closest_approach_rs, row.normalized_rmse),
+                    xytext=(10, 8), textcoords="offset points", fontsize=9)
+ax.set_yscale("log")
+ax.set(xlabel="Closest approach · rₛ", ylabel="Normalized RMSE · log scale",
+       title="Error vs trajectory difficulty")
+ax.legend(title="Model")
+save(fig, "11_nn_error_vs_impact.png")
+
+# 12 — New: compact model-by-ray error heatmap
+heat = rays.pivot(index="model", columns="test_ray_id", values="normalized_rmse")
+fig, ax = plt.subplots(figsize=(9.5, 4.2))
+sns.heatmap(heat, annot=True, fmt=".3f", cmap="mako_r", linewidths=1,
+            cbar_kws={"label":"Normalized RMSE"}, ax=ax)
+ax.set(xlabel="Held-out test ray", ylabel="Model", title="Generalization map · model × ray")
+save(fig, "12_nn_error_heatmap.png")
+
+# Export offline data bundle for the interactive HTML charts
 mlp_rows = pd.read_csv(DATA / "mlp_training_history.csv")
 ppo_rows = pd.read_csv(DATA / "ppo_training_history.csv").sort_values("elapsed_seconds")
 ppo_rows["reward_ma"] = ppo_rows.episode_reward.rolling(20, min_periods=1).mean()
 validation_rows = (pd.read_csv(DATA / "ppo_validation_checkpoints.csv")
                    .sort_values(["timesteps", "elapsed_seconds"])
                    .drop_duplicates(subset=["timesteps"], keep="last"))
-ray_rows = pd.read_csv(DATA / "heldout_ray_metrics.csv")
-budget_rows = pd.read_csv(DATA / "ppo_budget_scenarios.csv")
-adaptive_rows = pd.read_csv(DATA / "adaptive_rl_validation.csv")
-summary = json.loads((DATA / "experiment_summary.json").read_text(encoding="utf-8"))
-
 report_data = {
-    "mlp": [{"epoch": int(r.epoch), "train": float(r.train_mse),
-             "val": float(r.validation_mse),
-             "rollout": float(r.validation_rollout_normalized_rmse)}
-            for r in mlp_rows.itertuples()],
-    "ppoRaw": [{"t": float(r.elapsed_seconds), "steps": int(r.timesteps),
-                "reward": float(r.episode_reward)}
+    "mlp": [{"epoch": int(r.epoch), "train": float(r.train_mse), "val": float(r.validation_mse),
+             "rollout": float(r.validation_rollout_normalized_rmse)} for r in mlp_rows.itertuples()],
+    "ppoRaw": [{"t": float(r.elapsed_seconds), "steps": int(r.timesteps), "reward": float(r.episode_reward)}
                for r in ppo_rows.itertuples()],
-    "ppo": [{"t": float(r.elapsed_seconds), "reward": float(r.reward_ma)}
-            for r in ppo_rows.itertuples()],
+    "ppo": [{"t": float(r.elapsed_seconds), "reward": float(r.reward_ma)} for r in ppo_rows.itertuples()],
     "ppoValidation": [{"t": float(r.elapsed_seconds), "steps": int(r.timesteps),
                        "u": float(r.u_validation_rmse), "v": float(r.v_validation_rmse)}
                       for r in validation_rows.itertuples()],
-    "ray": [{"model": r.model, "id": int(r.test_ray_id),
-             "r0": float(r.closest_approach_rs), "score": float(r.normalized_rmse),
-             "u": float(r.u_rmse), "v": float(r.v_rmse)}
-            for r in ray_rows.itertuples()],
-    "budget": [{"label": r.budget, "t": float(r.seconds),
-                "y": float(r.normalized_test_rmse), "kind": r.status,
-                "low": None if pd.isna(r.lower_bound) else float(r.lower_bound),
+    "ray": [{"model": r.model, "id": int(r.test_ray_id), "r0": float(r.closest_approach_rs),
+             "score": float(r.normalized_rmse), "u": float(r.u_rmse), "v": float(r.v_rmse)}
+            for r in rays.itertuples()],
+    "budget": [{"label": r.budget, "t": float(r.seconds), "y": float(r.normalized_test_rmse),
+                "kind": r.status, "low": None if pd.isna(r.lower_bound) else float(r.lower_bound),
                 "high": None if pd.isna(r.upper_bound) else float(r.upper_bound)}
-               for r in budget_rows.itertuples()],
-    "adaptive": [{"metric": str(r.metric), "value": float(r.value),
-                  "unit": str(r.unit), "status": str(r.status)}
-                 for r in adaptive_rows.itertuples()],
+               for r in budget.itertuples()],
+    "adaptive": [{"metric": str(r.metric), "value": float(r.value), "unit": str(r.unit), "status": str(r.status)}
+                 for r in adaptive.itertuples()],
     "initial": 0.46932063230553406,
-    "oneMin": summary["ppo_1min_best_test_rmse"],
-    "tenMin": summary["ppo_10min_test_rmse"],
-    "mlpBest": summary["mlp_best_validation_rollout_rmse"],
-    "mlpTest": summary["mlp_test_normalized_rmse"],
-    "mlpTime": summary["mlp_training_seconds"],
-    "mlpEpochs": summary["mlp_epochs"],
-    "mlpBestEpoch": summary["mlp_best_epoch"],
-    "ppoTenMinuteSeconds": summary["ppo_10min_training_seconds"],
-    "ppoTenMinuteSteps": summary["ppo_10min_timesteps"],
-    "oneMinFinal": summary["ppo_1min_final_test_rmse"],
+    "oneMin": summary["ppo_1min_best_test_rmse"], "tenMin": summary["ppo_10min_test_rmse"],
+    "mlpBest": summary["mlp_best_validation_rollout_rmse"], "mlpTest": summary["mlp_test_normalized_rmse"],
+    "mlpTime": summary["mlp_training_seconds"], "mlpEpochs": summary["mlp_epochs"],
+    "mlpBestEpoch": summary["mlp_best_epoch"], "ppoTenMinuteSeconds": summary["ppo_10min_training_seconds"],
+    "ppoTenMinuteSteps": summary["ppo_10min_timesteps"], "oneMinFinal": summary["ppo_1min_final_test_rmse"],
 }
 (DATA.parent / "report_data.js").write_text(
     "/* Generated from research/data CSV files. Do not edit by hand. */\n"
     "window.RESEARCH_DATA = " + json.dumps(report_data, separators=(",", ":")) + ";\n",
     encoding="utf-8",
 )
-
-print(f"Saved 6 research figures to: {OUT}")
-print(f"Updated HTML dataset bundle: {DATA.parent / 'report_data.js'}")
+print(f"Saved 12 presentation figures to: {OUT}")
+print(f"Updated offline data bundle: {DATA.parent / 'report_data.js'}")
