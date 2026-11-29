@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "split": "test",
+  "test_case_ids": [
+    4,
+    27,
+    1,
+    13,
+    8
+  ],
+  "dataset": "data/photon_trajectories_v2.npz",
+  "splits": "data/split_manifest_v2.json",
+  "checkpoints": {
+    "MLP": "outputs/budget_sweep/60s/mlp/best_model.pt",
+    "PPO": "outputs/budget_sweep/60s/ppo/selected_model.zip",
+    "PINN": "outputs/budget_sweep/60s/pinn/best_model.pt",
+    "Adaptive RL": "outputs/adaptive_rl_runs/budget_60s_adaptive/best/best_model.zip"
+  },
+  "fairness": {
+    "same_held_out_complete_rays": true,
+    "same_reference_phi_samples_for_scoring": true,
+    "mlp_and_ppo": "autoregressive; previous model output is fed back",
+    "pinn": "direct u(phi) function and autograd derivative; no trajectory labels in PINN loss",
+    "adaptive_rl": "policy selects RK4 step sizes; interpolated to the reference phi grid for scoring",
+    "reference": "DOP853 numerical solution, not a closed-form exact solution"
+  },
+  "live_training": false
+}

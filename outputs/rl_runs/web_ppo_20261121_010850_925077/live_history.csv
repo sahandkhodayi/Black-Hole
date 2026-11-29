@@ -1,0 +1,3 @@
+timesteps,elapsed_seconds,episode_reward,reward_mean,policy_loss,value_loss,validation_rmse_u,validation_rmse_v,action_0_mean,action_1_mean
+0,0.39099999999598367,,nan,,,0.16070471673548375,0.09574192639531104,nan,nan
+128,0.5159999999959837,,nan,,,0.16070471673548375,0.09574192639531104,-0.04550954,-0.039204583

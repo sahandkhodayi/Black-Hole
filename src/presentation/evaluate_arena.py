@@ -27,15 +27,24 @@ from presentation.model import load_dynamics_mlp
 from presentation.pinn import load_pinn, predict_pinn
 from rl.adaptive_environment import AdaptivePhotonEnv
 
-
-def _write_csv(path: Path, rows: list[dict]):
+def _write_csv(path: Path, rows: list[dict]) -> None:
     if not rows:
-        raise ValueError(f"No rows to write: {path.name}")
-    with path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        return
+
+    fieldnames = list(dict.fromkeys(
+        key
+        for row in rows
+        for key in row.keys()
+    ))
+
+    with path.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(
+            file,
+            fieldnames=fieldnames,
+            extrasaction="raise",
+        )
         writer.writeheader()
         writer.writerows(rows)
-
 
 def _metrics(ray, pred_u, pred_v):
     result = {"predicted_u": np.asarray(pred_u), "predicted_v": np.asarray(pred_v)}

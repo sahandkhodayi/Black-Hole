@@ -1,0 +1,50 @@
+{
+  "algorithm": "PINN",
+  "physics_equation": "d2u/dphi2 + u - 1.5*u**2 = 0",
+  "initial_conditions": [
+    "u(0)=1/r0",
+    "du/dphi(0)=0"
+  ],
+  "training_mode": "physics residual and initial conditions only; no trajectory labels",
+  "width": 96,
+  "depth": 4,
+  "learning_rate": 0.001,
+  "batch_size": 512,
+  "seconds_requested": 60.0,
+  "steps_requested": 100000000,
+  "seed": 42,
+  "device": "cpu",
+  "train_case_ids": [
+    29,
+    16,
+    7,
+    25,
+    24,
+    22,
+    5,
+    21,
+    26,
+    10,
+    19,
+    20,
+    9,
+    6,
+    18,
+    3,
+    0,
+    15,
+    17,
+    23,
+    12
+  ],
+  "validation_case_ids": [
+    11,
+    14,
+    28,
+    2
+  ],
+  "steps_completed": 1268,
+  "elapsed_seconds": 60.03100000000268,
+  "best_validation_physics_loss": 0.00013811098688165657,
+  "checkpoint": "C:\\Users\\pc\\Desktop\\black-hole\\Black-Hole\\outputs\\budget_sweep\\60s\\pinn\\best_model.pt"
+}

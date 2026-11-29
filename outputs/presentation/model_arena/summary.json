@@ -1,0 +1,69 @@
+{
+  "split": "test",
+  "test_case_ids": [
+    4,
+    27,
+    1,
+    13,
+    8
+  ],
+  "models": [
+    {
+      "model": "MLP",
+      "mean_rmse_u": 0.003937372023115471,
+      "mean_rmse_v": 0.011514758420825558,
+      "mean_normalized_rmse": 0.04115074891052926,
+      "worst_ray_normalized_rmse": 0.1810576330036209,
+      "mean_max_abs_error_u": 0.006668165216800466,
+      "mean_max_abs_error_v": 0.025499227176343498,
+      "mean_final_abs_error_u": 0.003072085976600659,
+      "mean_final_abs_error_v": 0.025498647916872574,
+      "mean_inference_ms": 84.56268000009004,
+      "mean_integration_steps": 184.6,
+      "mean_function_evaluations": null
+    },
+    {
+      "model": "PPO",
+      "mean_rmse_u": 0.14280145915489176,
+      "mean_rmse_v": 0.06646760955151412,
+      "mean_normalized_rmse": 0.32806629873880405,
+      "worst_ray_normalized_rmse": 0.5309833507026402,
+      "mean_max_abs_error_u": 0.22889118939638137,
+      "mean_max_abs_error_v": 0.11558009384941467,
+      "mean_final_abs_error_u": 0.22889118939638137,
+      "mean_final_abs_error_v": 0.08069495608874153,
+      "mean_inference_ms": 155.4381999972975,
+      "mean_integration_steps": 184.6,
+      "mean_function_evaluations": null
+    },
+    {
+      "model": "PINN",
+      "mean_rmse_u": 0.004083084241063176,
+      "mean_rmse_v": 0.006675570170205471,
+      "mean_normalized_rmse": 0.02431518543313673,
+      "worst_ray_normalized_rmse": 0.0563712248929786,
+      "mean_max_abs_error_u": 0.00705077333662181,
+      "mean_max_abs_error_v": 0.01188341048077956,
+      "mean_final_abs_error_u": 0.00421838212059812,
+      "mean_final_abs_error_v": 0.008427750695307334,
+      "mean_inference_ms": 3.6471800005529076,
+      "mean_integration_steps": 184.6,
+      "mean_function_evaluations": null
+    },
+    {
+      "model": "Adaptive RL",
+      "mean_rmse_u": 1.3156258894298888e-05,
+      "mean_rmse_v": 1.1632874709978548e-05,
+      "mean_normalized_rmse": 4.5149871805254985e-05,
+      "worst_ray_normalized_rmse": 6.725238274834067e-05,
+      "mean_max_abs_error_u": 2.2838355375107143e-05,
+      "mean_max_abs_error_v": 3.125463831802067e-05,
+      "mean_final_abs_error_u": 2.4010531918624472e-09,
+      "mean_final_abs_error_v": 5.594748053727727e-10,
+      "mean_inference_ms": 32.984880011645146,
+      "mean_integration_steps": 46.8,
+      "mean_function_evaluations": 187.2
+    }
+  ],
+  "example_case_id": 4
+}
