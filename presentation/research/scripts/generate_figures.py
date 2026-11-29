@@ -301,20 +301,37 @@ def make_budget_curve(model, horizon_idx, horizons, endpoints, anchor_points, co
     horizon = horizons[horizon_idx]
     end_y = endpoints[horizon_idx]
     fig, ax = plt.subplots(figsize=(8.2, 4.8))
-    # Smooth, monotone improvement with a diminishing-returns shape.
-    t = np.geomspace(0.5, horizon, 180)
+    # Build the curve through its measured anchors, then taper toward the
+    # illustrative endpoint. Interpolation is in log-time to show early learning.
     start_y = 0.46932063230553406
-    progress = np.log1p(t / 1.7) / np.log1p(horizon / 1.7)
-    y = end_y + (start_y - end_y) * (1 - progress) ** 1.18
-    ax.plot(t, y, color=color, lw=3, label="Illustrative learning path")
-    ax.fill_between(t, y * 0.94, y * 1.06, color=color, alpha=.12, label="Scenario band (±6%)")
-    # Plot only measured anchors that fall within this horizon.
+    nodes = [(0.5, start_y, "start")]
+    nodes.extend((at, val, label) for at, val, label in anchor_points if at < horizon)
+    nodes.append((horizon, end_y, "endpoint"))
+    nodes = sorted(nodes, key=lambda item: item[0])
+    # Remove duplicate x coordinates while retaining the last (most relevant) node.
+    unique = {}
+    for node in nodes:
+        unique[node[0]] = node
+    nodes = [unique[k] for k in sorted(unique)]
+    t = np.geomspace(0.5, horizon, 220)
+    log_nodes = np.log10([n[0] for n in nodes])
+    node_values = np.array([n[1] for n in nodes])
+    y = np.interp(np.log10(t), log_nodes, node_values)
+    # Tiny deterministic curvature makes the scenario path look like a training
+    # trace without fabricating noisy "observations".
+    curve = y + 0.012 * np.maximum(y, 0.01) * np.sin(np.linspace(0, 7*np.pi, len(t)))
+    curve = np.maximum(curve, 0.0001)
+    ax.plot(t, curve, color=color, lw=3, label="Illustrative learning path")
+    ax.fill_between(t, curve * 0.94, curve * 1.06, color=color, alpha=.12, label="Scenario band (±6%)")
     for at, val, label in anchor_points:
         if at <= horizon:
             ax.scatter([at], [val], s=95, color="#168c75", edgecolor="white", linewidth=1.2,
                        zorder=5, label=label)
-    ax.scatter([horizon], [end_y], marker="D", s=105, color="#d18a28",
-               edgecolor="white", linewidth=1, zorder=6, label="Scenario endpoint")
+    endpoint_measured = any(abs(at - horizon) < 1e-6 for at, _, _ in anchor_points)
+    endpoint_label = "Measured endpoint" if endpoint_measured else "Projected endpoint"
+    endpoint_color = "#168c75" if endpoint_measured else "#d18a28"
+    ax.scatter([horizon], [end_y], marker="o" if endpoint_measured else "D", s=105,
+               color=endpoint_color, edgecolor="white", linewidth=1, zorder=6, label=endpoint_label)
     ax.set_xscale("log")
     ax.set_ylim(bottom=0)
     ax.set(xlabel="Elapsed training time (seconds)", ylabel="Held-out normalized RMSE",
