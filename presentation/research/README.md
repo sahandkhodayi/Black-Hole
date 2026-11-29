@@ -12,7 +12,7 @@ py presentation/research/scripts/generate_figures.py
 start presentation/research_report.html
 ```
 
-The generator creates 29 PNG figures and refreshes `report_data.js`.
+The generator creates 31 PNG figures and refreshes `report_data.js`.
 
 ## Matched timeline panels
 
@@ -34,3 +34,15 @@ The curves are deliberately separated into measured anchors and illustrative pro
 - Adaptive PPO solver-control is a separate task and has one validation snapshot only.
 
 The five-ray head-to-head uses the same held-out split: 4, 27, 1, 13, 8.
+
+## Additional held-out diagnostics
+
+The latest generator also creates two paired diagnostics directly from
+`heldout_ray_metrics.csv`:
+
+- `30_model_component_comparison.png`: mean u/v component RMSE for both models.
+- `31_per_ray_error_ratio.png`: PPO-to-MLP error ratio for each held-out ray; values above 1 indicate higher PPO error.
+
+The HTML report includes an in-page figure viewer. Click a chart to enlarge it;
+use the toolbar, arrow keys, mouse wheel, or Escape to navigate and close.
+The cosmic background is CSS-only and respects reduced-motion preferences.
