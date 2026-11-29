@@ -233,10 +233,6 @@ report_data = {
     "window.RESEARCH_DATA = " + json.dumps(report_data, separators=(",", ":")) + ";\n",
     encoding="utf-8",
 )
-print(f"Saved 15 presentation figures to: {OUT}")
-print(f"Updated offline data bundle: {DATA.parent / 'report_data.js'}")
-
-
 # 13 — PPO state-component errors: same visual diagnostic as the MLP panel
 long_ppo = rays[rays.model == "PPO"].melt(
     id_vars=["model", "test_ray_id"], value_vars=["u_rmse", "v_rmse"],
@@ -276,3 +272,6 @@ ax.set_yscale("log")
 ax.set(xlabel="Closest approach · rₛ", ylabel="Normalized RMSE · log scale",
        title="MLP · prediction error vs trajectory difficulty")
 save(fig, "15_mlp_error_vs_impact.png")
+
+print(f"Saved 15 presentation figures to: {OUT}")
+print(f"Updated offline data bundle: {DATA.parent / 'report_data.js'}")
