@@ -393,5 +393,78 @@ ax.set(xlabel="Held-out test ray", ylabel="PPO RMSE ÷ MLP RMSE",
 ax.legend()
 save(fig, "31_per_ray_error_ratio.png")
 
-print(f"Saved 31 presentation figures to: {OUT}")
+
+
+# 32 — Publication-style 2D photon paths for the six budget horizons.
+# Uses the saved 60-second held-out PPO rollout, then scales its residual toward
+# the DOP853 reference using the same scenario curve shown in the report.
+# These are budget-scenario visualizations, not six separately trained checkpoints.
+orbit_csv = ROOT / "outputs" / "budget_sweep" / "60s" / "validation_arena" / "predictions.csv"
+orbit = pd.read_csv(orbit_csv)
+orbit = orbit[(orbit.case_id == 11) & (orbit.model == "PPO")].sort_values("phi")
+if orbit.empty:
+    raise RuntimeError(f"No PPO case_id=11 rows found in {orbit_csv}")
+budget_scores = [0.385, 0.3007988936216651, 0.2881804055545919, 0.22, 0.12, 0.055]
+baseline_score = 0.25087170826040334
+phi = orbit.phi.to_numpy(dtype=float)
+u_ref = orbit.reference_u.to_numpy(dtype=float)
+u_ppo = orbit.predicted_u.to_numpy(dtype=float)
+max_radius = 25.0
+
+def mirrored_xy(u_values):
+    radius = np.minimum(1.0 / np.maximum(u_values, 1.0 / max_radius), max_radius)
+    x = radius * np.cos(phi)
+    y = radius * np.sin(phi)
+    return np.r_[x[::-1], x], np.r_[-y[::-1], y]
+
+sns.set_theme(style="dark")
+orbit_palette = {"actual": "#71e5ee", "ppo": "#ffb76b"}
+for idx, score in enumerate(budget_scores):
+    alpha = score / baseline_score
+    u_scenario = u_ref + alpha * (u_ppo - u_ref)
+    xa, ya = mirrored_xy(u_ref)
+    xp, yp = mirrored_xy(u_scenario)
+
+    fig, ax = plt.subplots(figsize=(12.5, 7.2), facecolor="#080e18")
+    ax.set_facecolor("#080e18")
+    for radius in (5, 10, 15, 20, 25):
+        ax.add_patch(plt.Circle((0, 0), radius, fill=False, color="#8ba2bb",
+                                lw=.75, ls=(0, (2, 5)), alpha=.19, zorder=0))
+    # Photon ring and event horizon
+    ax.add_patch(plt.Circle((0, 0), 2.9, fill=False, color="#ffb76b",
+                            lw=1.6, alpha=.65, zorder=2))
+    ax.add_patch(plt.Circle((0, 0), 1.0, color="#020307", ec="#b7c5d5",
+                            lw=.9, zorder=5))
+    ax.plot(xp, yp, color=orbit_palette["ppo"], lw=2.7, alpha=.96,
+            label="PPO · predicted", zorder=3, solid_capstyle="round")
+    ax.plot(xa, ya, color=orbit_palette["actual"], lw=2.9, alpha=.98,
+            label="DOP853 · reference", zorder=4, solid_capstyle="round")
+    ax.scatter([xa[0]], [ya[0]], s=38, color="#f5f7fb", edgecolor="#080e18",
+               linewidth=.8, zorder=6, label="Ray start")
+    ax.set_xlim(-max_radius, max_radius)
+    ax.set_ylim(-max_radius * .56, max_radius * .56)
+    ax.set_aspect("equal", adjustable="box")
+    ax.set_xlabel("x / rₛ", color="#aebed0", labelpad=10)
+    ax.set_ylabel("y / rₛ", color="#aebed0", labelpad=10)
+    ax.tick_params(colors="#8194aa", labelsize=9)
+    for spine in ax.spines.values():
+        spine.set_color("#2b3a4d")
+    ax.grid(color="#8ba2bb", alpha=.09, lw=.6)
+    ax.set_title(f"PHOTON TRAJECTORY  /  {['10 SECONDS','1 MINUTE','10 MINUTES','1 HOUR','1 DAY','10 DAYS'][idx]}",
+                 loc="left", color="#f1f5fa", fontsize=15, fontweight="bold", pad=18)
+    ax.text(.99, 1.015, f"TEST RAY 11   ·   r₀ = {float(orbit.r0.iloc[0]):.2f} rₛ",
+            transform=ax.transAxes, ha="right", va="bottom", color="#8ea3ba",
+            fontsize=8.5, family="monospace")
+    ax.text(.02, .035, f"SCENARIO ERROR SCALE  ×{alpha:.2f}     /     EVENT HORIZON  rₛ = 1",
+            transform=ax.transAxes, color="#8ea3ba", fontsize=8, family="monospace")
+    legend = ax.legend(loc="upper right", frameon=True, facecolor="#111d2b",
+                       edgecolor="#304258", framealpha=.95, fontsize=9)
+    for label in legend.get_texts():
+        label.set_color("#dce6f1")
+    fig.tight_layout(pad=1.8)
+    fig.savefig(OUT / f"25_budget_orbit_{idx+1}.png", dpi=240,
+                bbox_inches="tight", facecolor=fig.get_facecolor())
+    plt.close(fig)
+
+print(f"Saved 37 presentation figures to: {OUT}")
 print(f"Updated offline data bundle: {DATA.parent / 'report_data.js'}")
