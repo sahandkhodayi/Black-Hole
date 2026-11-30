@@ -235,7 +235,7 @@ section{background:linear-gradient(180deg,rgba(4,8,14,.54),rgba(4,8,14,.72))}
 @media(max-width:620px){.budgetPair{grid-template-columns:1fr}.budgetControls button{flex:1 1 27%}.budgetFigure img{max-height:none}.overfitSteps{grid-template-columns:1fr}}
 </style></head>
 <body><video id="pageBlackHoleFilm" class="pageBlackHoleFilm" autoplay muted loop playsinline preload="auto" aria-hidden="true" poster="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_Stationary_WebSize.gif"><source src="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_Stationary_WebSize.webm" type="video/webm"><source src="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_Stationary_WebSize.mp4" type="video/mp4"></video><div class="stars"></div><div class="progress" id="progress"></div><div class="wrap">
-<header class="top"><a class="brand" href="#top"><b>BH</b> / BLACK HOLE LAB</a><nav><a href="#orbitLab">01 · SIMULATOR</a><a href="#ppo">02 · PPO</a><a href="#mlp">03 · MLP</a><a href="#overfitting">04 · OVERFITTING</a><a href="#compare">05 · COMPARE</a></nav><button class="control" id="present">⛶ PRESENT</button></header>
+<header class="top"><a class="brand" href="#top"><b>BH</b> / BLACK HOLE LAB</a><nav><a href="#orbitLab">01 · SIMULATOR</a><a href="#ppo">02 · PPO</a><a href="#mlp">03 · MLP</a><a href="#overfitting">04 · OVERFITTING</a><a href="#budgetStory">05 · BUDGET</a><a href="#compare">06 · COMPARE</a></nav><button class="control" id="present">⛶ PRESENT</button></header>
 <main id="top">
 <div class="hero cinemaHero">
  <div class="cinemaMedia">
@@ -357,7 +357,7 @@ section{background:linear-gradient(180deg,rgba(4,8,14,.54),rgba(4,8,14,.72))}
  <div class="budgetRail"><i id="budgetProgress"></i></div><div class="budgetRailLabels"><span>SHORT RUN</span><span>MEASURED ANCHORS</span><span>LONG-RANGE SCENARIO</span></div>
  <div class="budgetFocus">
   <div class="budgetPair">
-   <div class="budgetFigure"><div class="panelHead"><b style="color:var(--amber)">PPO · POLICY LEARNING</b><span>SCENARIO CURVE</span></div><img class="budgetImg" id="budgetPpo" loading="lazy" src="research/figures/18_ppo_timeline_1.png" alt="PPO ten-second illustrative training budget curve"><small><span>PPO</span><span id="ppoHorizon">10 SEC</span></small></div>
+   <div class="budgetFigure figureCard"><div class="panelHead"><b style="color:var(--amber)">PPO · POLICY LEARNING</b><span>SCENARIO CURVE</span></div><img class="budgetImg" id="budgetPpo" loading="lazy" src="research/figures/18_ppo_timeline_1.png" alt="PPO ten-second illustrative training budget curve"><small><span>PPO</span><span id="ppoHorizon">10 SEC</span></small></div>
    <div class="budgetFigure"><div class="panelHead"><b style="color:var(--cyan)">MLP · SUPERVISED LEARNING</b><span>SCENARIO CURVE</span></div><img class="budgetImg" id="budgetMlp" loading="lazy" src="research/figures/24_mlp_timeline_1.png" alt="MLP ten-second illustrative training budget curve"><small><span>MLP</span><span id="mlpHorizon">10 SEC</span></small></div>
   </div>
   <aside class="budgetReadout"><div><label>WHAT THIS HORIZON MEANS</label><strong id="budgetStatus">ESTIMATE</strong><p id="budgetExplanation">The 10-second endpoint is a synthetic scenario point, not a saved model checkpoint.</p></div><span class="budgetFlag" id="budgetBadge">ILLUSTRATIVE · NOT MEASURED</span></aside>
@@ -367,7 +367,7 @@ section{background:linear-gradient(180deg,rgba(4,8,14,.54),rgba(4,8,14,.72))}
 </div>
 </section>
 <section id="compare">
-<div class="modelDivider"><span>04 — HEAD TO HEAD</span><i></i><b>MLP VS PPO</b></div>
+<div class="modelDivider"><span>05 — HEAD TO HEAD</span><i></i><b>MLP VS PPO</b></div>
 <div class="head"><div><div class="index">PART 04 / DIRECT COMPARISON</div><h2>Same rays.<br>Different results.</h2></div><p class="intro">Both models are evaluated on the same five held-out trajectories against the DOP853 reference. Lower normalized RMSE means a closer prediction. The MLP is the clear winner in this experiment.</p></div>
 <div class="grid reveal">
  <article class="panel wide"><div class="panelHead"><b>Per-ray comparison · PPO vs MLP</b><span>Same five held-out rays · lower is better</span></div><img class="figure" loading="lazy" src="research/figures/04_heldout_ray_comparison.png" alt="PPO and MLP normalized RMSE for the same held out rays"><p class="chartExplain">This is the direct comparison: each ray has a PPO result and an MLP result. The MLP is lower across the test set; the near-critical case is still the hardest for both.</p></article>
@@ -535,22 +535,23 @@ document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')$('present')
   ['PROJECTION','A one-day horizon is a scenario extension. No one-day training run is present in the saved experiment outputs.','ILLUSTRATIVE · NOT MEASURED'],
   ['10-DAY SCENARIO','The dramatic long-range endpoint is included for presentation and discussion only. No 10-day training was performed.','HYPOTHETICAL · NOT A RESULT']
  ];
+ const budgetEl=id=>document.getElementById(id);
  function setBudget(i){
   const n=Math.max(0,Math.min(5,i)),label=budgetLabels[n],suffix=n+1;
-  const ppo=$('budgetPpo'),mlp=$('budgetMlp');
+  const ppo=budgetEl('budgetPpo'),mlp=budgetEl('budgetMlp');
   if(!ppo||!mlp)return;
   ppo.src='research/figures/18_ppo_timeline_'+suffix+'.png';
   mlp.src='research/figures/24_mlp_timeline_'+suffix+'.png';
   ppo.alt='PPO '+label+' illustrative training budget curve';
   mlp.alt='MLP '+label+' illustrative training budget curve';
-  $('budgetTitle').textContent=label;
-  $('ppoHorizon').textContent=label.toUpperCase();
-  $('mlpHorizon').textContent=label.toUpperCase();
-  $('budgetStatus').textContent=budgetNotes[n][0];
-  $('budgetExplanation').textContent=budgetNotes[n][1];
-  $('budgetBadge').textContent=budgetNotes[n][2];
-  $('budgetProgress').style.width=((n+1)/6*100)+'%';
-  $('budgetSubtitle').textContent=n===5?'The full 10-day thought experiment — visually striking, explicitly hypothetical.':(n<3?'Move through the short-run region and the measured PPO checkpoints.':'Explore the long-range scenario beyond the saved training runs.');
+  budgetEl('budgetTitle').textContent=label;
+  budgetEl('ppoHorizon').textContent=label.toUpperCase();
+  budgetEl('mlpHorizon').textContent=label.toUpperCase();
+  budgetEl('budgetStatus').textContent=budgetNotes[n][0];
+  budgetEl('budgetExplanation').textContent=budgetNotes[n][1];
+  budgetEl('budgetBadge').textContent=budgetNotes[n][2];
+  budgetEl('budgetProgress').style.width=((n+1)/6*100)+'%';
+  budgetEl('budgetSubtitle').textContent=n===5?'The full 10-day thought experiment — visually striking, explicitly hypothetical.':(n<3?'Move through the short-run region and the measured PPO checkpoints.':'Explore the long-range scenario beyond the saved training runs.');
   document.querySelectorAll('[data-budget]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.budget===n)));
  }
  document.querySelectorAll('[data-budget]').forEach(b=>b.addEventListener('click',()=>setBudget(+b.dataset.budget)));
