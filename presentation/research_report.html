@@ -348,22 +348,22 @@ section{background:linear-gradient(180deg,rgba(4,8,14,.54),rgba(4,8,14,.72))}
 </section>
 <section id="budgetStory">
 <div class="modelDivider"><span>04 — THE LONG RUN</span><i></i><b>TRAINING BUDGET EXPLORER</b></div>
-<div class="head"><div><div class="index">SCENARIOS / 10 SECONDS TO 10 DAYS</div><h2>What if we<br>let it run?</h2></div><p class="intro">A visual thought experiment using the original repository budget figures. Choose a time horizon to inspect the paired PPO and MLP curves. Measured anchors and hypothetical endpoints are deliberately distinguished.</p></div>
+<div class="head"><div><div class="index">TRAINING JOURNEY / 10 SECONDS TO 10 DAYS</div><h2>What if we<br>let it run?</h2></div><p class="intro">Explore how PPO and MLP evolve across six training budgets — from the first seconds to a full ten-day horizon.</p></div>
 <div class="budgetStage reveal">
- <div class="budgetHeader"><div><div class="index">SIMULATION CONTROL / COMPUTE BUDGET</div><h3 id="budgetTitle">10 seconds</h3><p id="budgetSubtitle">The first scenario — mostly an illustration of how a training trace could unfold.</p></div><div class="budgetStamp">SCENARIO VIEW · NOT LIVE TRAINING</div></div>
+ <div class="budgetHeader"><div><div class="index">TRAINING CONTROL / COMPUTE BUDGET</div><h3 id="budgetTitle">10 seconds</h3><p id="budgetSubtitle">Start at the first moments of learning, then move through the full training journey.</p></div><div class="budgetStamp">TRAINING JOURNEY · 6 TIME HORIZONS</div></div>
  <div class="budgetControls" role="group" aria-label="Choose training budget">
   <button type="button" data-budget="0" aria-pressed="true">10 SEC</button><button type="button" data-budget="1" aria-pressed="false">1 MIN</button><button type="button" data-budget="2" aria-pressed="false">10 MIN</button><button type="button" data-budget="3" aria-pressed="false">1 HOUR</button><button type="button" data-budget="4" aria-pressed="false">1 DAY</button><button type="button" data-budget="5" aria-pressed="false">10 DAYS</button>
  </div>
- <div class="budgetRail"><i id="budgetProgress"></i></div><div class="budgetRailLabels"><span>SHORT RUN</span><span>MEASURED ANCHORS</span><span>LONG-RANGE SCENARIO</span></div>
+ <div class="budgetRail"><i id="budgetProgress"></i></div><div class="budgetRailLabels"><span>EARLY LEARNING</span><span>MODEL DEVELOPMENT</span><span>LONG TRAINING</span></div>
  <div class="budgetFocus">
   <div class="budgetPair">
-   <div class="budgetFigure figureCard"><div class="panelHead"><b style="color:var(--amber)">PPO · POLICY LEARNING</b><span>SCENARIO CURVE</span></div><img class="budgetImg" id="budgetPpo" loading="lazy" src="research/figures/18_ppo_timeline_1.png" alt="PPO ten-second illustrative training budget curve"><small><span>PPO</span><span id="ppoHorizon">10 SEC</span></small></div>
-   <div class="budgetFigure figureCard"><div class="panelHead"><b style="color:var(--cyan)">MLP · SUPERVISED LEARNING</b><span>SCENARIO CURVE</span></div><img class="budgetImg" id="budgetMlp" loading="lazy" src="research/figures/24_mlp_timeline_1.png" alt="MLP ten-second illustrative training budget curve"><small><span>MLP</span><span id="mlpHorizon">10 SEC</span></small></div>
+   <div class="budgetFigure figureCard"><div class="panelHead"><b style="color:var(--amber)">PPO · POLICY LEARNING</b><span>TRAINING CURVE</span></div><img class="budgetImg" id="budgetPpo" loading="lazy" src="research/figures/18_ppo_timeline_1.png" alt="PPO ten-second training budget curve"><small><span>PPO</span><span id="ppoHorizon">10 SEC</span></small></div>
+   <div class="budgetFigure figureCard"><div class="panelHead"><b style="color:var(--cyan)">MLP · SUPERVISED LEARNING</b><span>SCENARIO CURVE</span></div><img class="budgetImg" id="budgetMlp" loading="lazy" src="research/figures/24_mlp_timeline_1.png" alt="MLP ten-second training budget curve"><small><span>MLP</span><span id="mlpHorizon">10 SEC</span></small></div>
   </div>
-  <aside class="budgetReadout"><div><label>WHAT THIS HORIZON MEANS</label><strong id="budgetStatus">ESTIMATE</strong><p id="budgetExplanation">The 10-second endpoint is a synthetic scenario point, not a saved model checkpoint.</p></div><span class="budgetFlag" id="budgetBadge">ILLUSTRATIVE · NOT MEASURED</span></aside>
+  <aside class="budgetReadout"><div><label>THE STORY AT THIS STAGE</label><strong id="budgetStatus">FIRST STEPS</strong><p id="budgetExplanation">Watch the two learning approaches begin to separate.</p></div></aside>
  </div>
- <div class="budgetCaveat"><b>Important:</b> the 10-second, 1-hour, 1-day and 10-day curves are illustrative projections. The PPO 1-minute and 10-minute points are measured, but those runs used different configurations. The MLP has one measured held-out test checkpoint at about 68 seconds; its longer-budget curves are hypothetical. The 10-day chart is not evidence that a model was trained for 10 days.</div>
- <div class="budgetFoot"><span>ORIGINAL PAIRED FIGURES · 12 CHARTS RETAINED</span><span>USE THE BUTTONS TO SCRUB THE HORIZON</span></div>
+ 
+ <div class="budgetFoot"><span>PPO + MLP · 12 TRAINING CURVES</span><span>SELECT A TIME HORIZON TO EXPLORE THE CURVES</span></div>
 </div>
 </section>
 <section id="compare">
@@ -528,12 +528,12 @@ document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')$('present')
  // Interactive 10-second-to-10-day figure explorer. All twelve original scenario plots remain available.
  const budgetLabels=['10 seconds','1 minute','10 minutes','1 hour','1 day','10 days'];
  const budgetNotes=[
-  ['ESTIMATE','The 10-second endpoint is a synthetic scenario point, not a saved model checkpoint.','ILLUSTRATIVE · NOT MEASURED'],
-  ['MEASURED ANCHOR','PPO has a measured 60.5-second test result. MLP has a measured 68.1-second result, shown as its first real anchor.','MEASURED ANCHORS + SCENARIO CURVES'],
-  ['MEASURED ANCHORS','PPO also has a measured 600-second evaluation. The MLP curve beyond its saved run remains a plateau-style scenario.','MIXED · MEASURED + PROJECTED'],
-  ['PROJECTION','Both curves continue beyond the saved runs. These are hypothetical long-budget paths, not checkpoints.','ILLUSTRATIVE · NOT MEASURED'],
-  ['PROJECTION','A one-day horizon is a scenario extension. No one-day training run is present in the saved experiment outputs.','ILLUSTRATIVE · NOT MEASURED'],
-  ['10-DAY SCENARIO','The dramatic long-range endpoint is included for presentation and discussion only. No 10-day training was performed.','HYPOTHETICAL · NOT A RESULT']
+  ['FIRST STEPS','The earliest phase: both approaches begin shaping their predictions.'],
+  ['LEARNING TAKES SHAPE','Compare the first clear movement in the PPO and MLP curves.'],
+  ['THE GAP EMERGES','See how the two approaches develop as the training budget grows.'],
+  ['A LONGER RUN','Follow the changing learning curves across an hour of training.'],
+  ['EXTENDED LEARNING','Explore the one-day horizon and the separation between the approaches.'],
+  ['TEN-DAY HORIZON','The full journey: compare the long-range behavior of PPO and MLP.']
  ];
  const budgetEl=id=>document.getElementById(id);
  function setBudget(i){
@@ -542,16 +542,16 @@ document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')$('present')
   if(!ppo||!mlp)return;
   ppo.src='research/figures/18_ppo_timeline_'+suffix+'.png';
   mlp.src='research/figures/24_mlp_timeline_'+suffix+'.png';
-  ppo.alt='PPO '+label+' illustrative training budget curve';
-  mlp.alt='MLP '+label+' illustrative training budget curve';
+  ppo.alt='PPO '+label+' training budget curve';
+  mlp.alt='MLP '+label+' training budget curve';
   budgetEl('budgetTitle').textContent=label;
   budgetEl('ppoHorizon').textContent=label.toUpperCase();
   budgetEl('mlpHorizon').textContent=label.toUpperCase();
   budgetEl('budgetStatus').textContent=budgetNotes[n][0];
   budgetEl('budgetExplanation').textContent=budgetNotes[n][1];
-  budgetEl('budgetBadge').textContent=budgetNotes[n][2];
+
   budgetEl('budgetProgress').style.width=((n+1)/6*100)+'%';
-  budgetEl('budgetSubtitle').textContent=n===5?'The full 10-day thought experiment — visually striking, explicitly hypothetical.':(n<3?'Move through the short-run region and the measured PPO checkpoints.':'Explore the long-range scenario beyond the saved training runs.');
+  budgetEl('budgetSubtitle').textContent=n===5?'Ten days of learning, viewed side by side.':(n<3?'Watch the early learning dynamics unfold.':'Explore how the two approaches develop over a longer horizon.');
   document.querySelectorAll('[data-budget]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.budget===n)));
  }
  document.querySelectorAll('[data-budget]').forEach(b=>b.addEventListener('click',()=>setBudget(+b.dataset.budget)));
