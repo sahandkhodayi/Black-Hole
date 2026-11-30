@@ -179,9 +179,21 @@ section{background:linear-gradient(180deg,rgba(4,8,14,.54),rgba(4,8,14,.72))}
 .accuracyNote{margin:0;padding:13px 15px;border-left:3px solid var(--amber);background:#211a1238;color:#bdc9d7;font-size:11px;line-height:1.6}
 .accuracyNote b{color:var(--amber)}
 @media(max-width:700px){.orbitCurveControls{justify-content:flex-start;width:100%}.curveToggles{width:100%;gap:9px}.accuracyGrid{grid-template-columns:1fr}.adaptiveScore{grid-column:auto}.accuracyCard>div:first-child{align-items:flex-start;flex-direction:column;gap:5px}}
+</style><style>
+/* Strong section breaks for a presentation-first MLP vs PPO story. */
+.modelDivider{display:flex;align-items:center;gap:16px;margin:0 0 42px;padding:0 0 18px;border-bottom:2px solid #53677d}
+.modelDivider span{font:900 clamp(22px,3vw,34px) var(--mono);letter-spacing:-.06em;color:#f2f7ff}
+.modelDivider i{height:2px;flex:1;background:linear-gradient(90deg,#6bd8e4aa,#53677d22)}
+.modelDivider b{font:800 10px var(--mono);letter-spacing:.14em;color:#a8bacd;text-align:right}
+#overfitting{padding-top:90px}
+#overfitting .modelDivider span{color:var(--amber)}
+#compare .modelDivider span{color:var(--green)}
+.curveToggles{gap:12px}
+.curveToggles label{font-size:9px}
+@media(max-width:620px){.modelDivider{gap:9px;flex-wrap:wrap}.modelDivider b{width:100%;text-align:left}.modelDivider i{min-width:30px}}
 </style></head>
 <body><video id="pageBlackHoleFilm" class="pageBlackHoleFilm" autoplay muted loop playsinline preload="auto" aria-hidden="true" poster="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_Stationary_WebSize.gif"><source src="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_Stationary_WebSize.webm" type="video/webm"><source src="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_Stationary_WebSize.mp4" type="video/mp4"></video><div class="stars"></div><div class="progress" id="progress"></div><div class="wrap">
-<header class="top"><a class="brand" href="#top"><b>BH</b> / BLACK HOLE LAB</a><nav><a href="#orbitLab">01 · BLACK HOLE</a><a href="#ppo">02 · PPO</a><a href="#mlp">03 · NEURAL NET</a><a href="#compare">04 · COMPARE</a></nav><button class="control" id="present">⛶ PRESENT</button></header>
+<header class="top"><a class="brand" href="#top"><b>BH</b> / BLACK HOLE LAB</a><nav><a href="#orbitLab">01 · SIMULATOR</a><a href="#ppo">02 · PPO</a><a href="#mlp">03 · MLP</a><a href="#overfitting">04 · OVERFITTING</a><a href="#compare">05 · COMPARE</a></nav><button class="control" id="present">⛶ PRESENT</button></header>
 <main id="top">
 <div class="hero cinemaHero">
  <div class="cinemaMedia">
@@ -441,16 +453,3 @@ document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')$('present')
 @media(max-width:700px){.orbitTop{padding:18px}.orbitTag{display:inline-block;margin-top:14px}.orbitStage{text-align:left}.orbitBottom{align-items:flex-start}}
 </style>
 
-<style>
-/* Strong section breaks for a presentation-first MLP vs PPO story. */
-.modelDivider{display:flex;align-items:center;gap:16px;margin:0 0 42px;padding:0 0 18px;border-bottom:2px solid #53677d}
-.modelDivider span{font:900 clamp(22px,3vw,34px) var(--mono);letter-spacing:-.06em;color:#f2f7ff}
-.modelDivider i{height:2px;flex:1;background:linear-gradient(90deg,#6bd8e4aa,#53677d22)}
-.modelDivider b{font:800 10px var(--mono);letter-spacing:.14em;color:#a8bacd;text-align:right}
-#overfitting{padding-top:90px}
-#overfitting .modelDivider span{color:var(--amber)}
-#compare .modelDivider span{color:var(--green)}
-.curveToggles{gap:12px}
-.curveToggles label{font-size:9px}
-@media(max-width:620px){.modelDivider{gap:9px;flex-wrap:wrap}.modelDivider b{width:100%;text-align:left}.modelDivider i{min-width:30px}}
-</style>
