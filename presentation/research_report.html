@@ -78,9 +78,9 @@ body:before{z-index:-3}.stars{z-index:-2}.wrap{position:relative;z-index:1}
 .cinemaScrub{width:100%;accent-color:#e5f4ff;cursor:pointer}
 .cinemaTicks{display:flex;justify-content:space-between;color:#b1bfce;font:9px var(--mono);letter-spacing:.1em;margin-top:3px}
 .orbitCanvasWrap{position:relative;isolation:isolate;overflow:hidden;background:#02050a;min-height:440px}
-.orbitVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;filter:brightness(.72) contrast(1.12)}
-#orbitCanvas{position:relative;z-index:1;background:transparent}
-.orbitCanvasWrap:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(0deg,rgba(2,5,10,.5),transparent 55%)}
+.orbitVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0;filter:brightness(.72) contrast(1.12)}
+#orbitCanvas{position:relative;z-index:2;background:transparent}
+.orbitCanvasWrap:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(0deg,rgba(2,5,10,.5),transparent 55%)}
 .orbitLegend,.orbitOverlay{z-index:3}
 .orbitBottom{align-items:center}
 .orbitFootnote{max-width:850px}
