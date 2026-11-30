@@ -268,7 +268,7 @@ section{background:linear-gradient(180deg,rgba(4,8,14,.54),rgba(4,8,14,.72))}
  <div class="orbitCanvasWrap"><canvas id="orbitCanvas"></canvas><div class="orbitOverlay" id="orbitProgress">PHOTON · 0%</div></div>
  <div class="orbitBottom"><div class="orbitActions"><button class="control" id="orbitPlay">Ⅱ PAUSE</button><button class="control" id="orbitReset">↺ RESTART</button><label class="scrub">PHOTON JOURNEY <input id="orbitScrub" type="range" min="0" max="1000" value="0"><span class="timeMarks"><i>APPROACH</i><i>DEFLECTION</i><i>ESCAPE</i></span></label></div><div class="orbitStage"><small id="activeModel">THREE TRAJECTORIES</small><b id="activeSamples">ACTUAL REFERENCE · PPO · MLP</b></div></div>
 </div>
-<p class="orbitFootnote">All three curves use saved trajectories for the selected test ray. DOP853 is the high-accuracy numerical reference used as the target; PPO and MLP are learned predictions. The background film is a black-hole visualization from NASA Goddard.</p>
+
 </section>
 <section class="ppo" id="ppo">
 <div class="modelDivider"><span>01 — PPO</span><i></i><b>REINFORCEMENT LEARNING</b></div>
@@ -282,13 +282,13 @@ section{background:linear-gradient(180deg,rgba(4,8,14,.54),rgba(4,8,14,.72))}
 </div>
 <div class="chapter">PPO / TRAINING SIGNAL</div>
 <div class="grid reveal">
- <article class="panel wide"><div class="panelHead"><b>PPO · reward during training</b><span>Measured 10-minute run</span></div><img class="figure" loading="lazy" src="research/figures/03_ppo_reward_timeline.png" alt="PPO reward moving average during the 10 minute run"><p class="chartExplain">The reward curve shows what the policy was optimizing during training. Reward is not prediction accuracy: a rising or stabilizing reward does not guarantee that the predicted photon trajectory matches the reference.</p></article>
- <article class="panel"><div class="panelHead"><b>Prediction error · each test ray</b><span>Held-out trajectories · log scale</span></div><img class="figure" loading="lazy" src="research/figures/16_ppo_ray_rmse.png" alt="PPO prediction error for each held out ray"><p class="chartExplain">Each bar is one unseen ray. The error is not uniform: some trajectories are much harder for PPO than others.</p></article>
- <article class="panel"><div class="panelHead"><b>u and v errors</b><span>State-component breakdown</span></div><img class="figure" loading="lazy" src="research/figures/13_ppo_component_errors.png" alt="PPO component errors for u and v"><p class="chartExplain">The model predicts two state variables. Separating their errors shows which component contributes more to the trajectory mismatch.</p></article>
- <article class="panel"><div class="panelHead"><b>Error vs. closest approach</b><span>Trajectory difficulty</span></div><img class="figure" loading="lazy" src="research/figures/14_ppo_error_vs_impact.png" alt="PPO error versus closest approach"><p class="chartExplain">This checks whether the prediction becomes less reliable for photons that pass closer to the black hole.</p></article>
- <article class="panel"><div class="panelHead"><b>What PPO gets wrong</b><span>Reference vs prediction</span></div><img class="figure" loading="lazy" src="research/figures/04_trajectory_prediction_comparison.png" alt="Trajectory prediction comparison"><p class="chartExplain">The important failure is trajectory drift: small state errors at one step can feed into the next prediction and grow over the full rollout.</p></article>
+ <article class="panel wide"><div class="panelHead"><b>PPO · reward during training</b><span>Measured 10-minute run</span></div><img class="figure" loading="lazy" src="research/figures/03_ppo_reward_timeline.png" alt="PPO reward moving average during the 10 minute run"></article>
+ <article class="panel"><div class="panelHead"><b>Prediction error · each test ray</b><span>Held-out trajectories · log scale</span></div><img class="figure" loading="lazy" src="research/figures/16_ppo_ray_rmse.png" alt="PPO prediction error for each held out ray"></article>
+ <article class="panel"><div class="panelHead"><b>u and v errors</b><span>State-component breakdown</span></div><img class="figure" loading="lazy" src="research/figures/13_ppo_component_errors.png" alt="PPO component errors for u and v"></article>
+ <article class="panel"><div class="panelHead"><b>Error vs. closest approach</b><span>Trajectory difficulty</span></div><img class="figure" loading="lazy" src="research/figures/14_ppo_error_vs_impact.png" alt="PPO error versus closest approach"></article>
+ <article class="panel"><div class="panelHead"><b>What PPO gets wrong</b><span>Reference vs prediction</span></div><img class="figure" loading="lazy" src="research/figures/04_trajectory_prediction_comparison.png" alt="Trajectory prediction comparison"></article>
 </div>
-<div class="note"><strong>How to read this section:</strong> PPO's reward is a training diagnostic; the held-out NRMSE and trajectory overlays are the evidence for prediction quality. In this experiment, PPO is the weaker state predictor.</div>
+
 </section>
 
 <section class="mlp" id="mlp">
@@ -303,24 +303,24 @@ section{background:linear-gradient(180deg,rgba(4,8,14,.54),rgba(4,8,14,.72))}
 </div>
 <div class="chapter">MLP / TRAINING & VALIDATION</div>
 <div class="grid reveal">
- <article class="panel wide"><div class="panelHead"><b>MLP · learning curves</b><span>Training and validation loss · log scale</span></div><img class="figure" loading="lazy" src="research/figures/01_mlp_learning_curves.png" alt="MLP training and validation learning curves"><p class="chartExplain">Training loss measures fit to examples seen during optimization. Validation loss measures performance on held-out examples. Their relationship matters more than training loss alone.</p></article>
- <article class="panel"><div class="panelHead"><b>Rollout validation</b><span>Best checkpoint · epoch 130</span></div><img class="figure" loading="lazy" src="research/figures/02_mlp_rollout_validation.png" alt="MLP rollout validation over training"><p class="chartExplain">The best validation rollout RMSE is about 0.00406 at epoch 130. This is the checkpoint selected for the reported validation result.</p></article>
- <article class="panel"><div class="panelHead"><b>Prediction error · each test ray</b><span>Same five rays · log scale</span></div><img class="figure" loading="lazy" src="research/figures/17_mlp_ray_rmse.png" alt="MLP prediction error for each held out ray"><p class="chartExplain">Compare this with PPO's per-ray plot above. The MLP has lower error across the shared test set, although the near-critical ray remains difficult.</p></article>
- <article class="panel"><div class="panelHead"><b>u and v errors</b><span>State-component breakdown</span></div><img class="figure" loading="lazy" src="research/figures/10_nn_component_errors.png" alt="MLP component errors for u and v"><p class="chartExplain">This separates the two predicted state components and helps identify where the remaining error comes from.</p></article>
- <article class="panel"><div class="panelHead"><b>Error vs. closest approach</b><span>Trajectory difficulty</span></div><img class="figure" loading="lazy" src="research/figures/15_mlp_error_vs_impact.png" alt="MLP error versus closest approach"><p class="chartExplain">Near-critical trajectories are a harder generalization test. This plot shows how the MLP's error changes with closest approach.</p></article>
+ <article class="panel wide"><div class="panelHead"><b>MLP · learning curves</b><span>Training and validation loss · log scale</span></div><img class="figure" loading="lazy" src="research/figures/01_mlp_learning_curves.png" alt="MLP training and validation learning curves"></article>
+ <article class="panel"><div class="panelHead"><b>Rollout validation</b><span>Best checkpoint · epoch 130</span></div><img class="figure" loading="lazy" src="research/figures/02_mlp_rollout_validation.png" alt="MLP rollout validation over training"></article>
+ <article class="panel"><div class="panelHead"><b>Prediction error · each test ray</b><span>Same five rays · log scale</span></div><img class="figure" loading="lazy" src="research/figures/17_mlp_ray_rmse.png" alt="MLP prediction error for each held out ray"></article>
+ <article class="panel"><div class="panelHead"><b>u and v errors</b><span>State-component breakdown</span></div><img class="figure" loading="lazy" src="research/figures/10_nn_component_errors.png" alt="MLP component errors for u and v"></article>
+ <article class="panel"><div class="panelHead"><b>Error vs. closest approach</b><span>Trajectory difficulty</span></div><img class="figure" loading="lazy" src="research/figures/15_mlp_error_vs_impact.png" alt="MLP error versus closest approach"></article>
 </div>
-<div class="note cyan"><strong>Current result:</strong> the MLP is substantially more accurate than PPO on this saved five-ray test split. That does not mean the MLP is perfect: the hardest near-critical cases still expose a generalization limit.</div>
+
 </section>
 
 <section id="overfitting">
 <div class="modelDivider"><span>03 — THE LIMITATION</span><i></i><b>OVERFITTING</b></div>
 <div class="head"><div><div class="index">PART 03 / GENERALIZATION</div><h2>The overfitting<br>problem.</h2></div><p class="intro">A model can keep improving on training data while getting no better—or even worse—on data it has not seen. This is why validation curves and held-out trajectories matter.</p></div>
 <div class="grid reveal">
- <article class="panel wide"><div class="panelHead"><b>Training loss vs validation loss</b><span>MLP · 160 epochs</span></div><img class="figure" loading="lazy" src="research/figures/01_mlp_learning_curves.png" alt="Training and validation loss showing the generalization gap"><p class="chartExplain">Look for the gap: training loss can continue decreasing while validation loss stops improving. That separation is the warning sign that the network is starting to memorize training examples instead of improving its performance on unseen trajectories.</p></article>
- <article class="panel"><div class="panelHead"><b>Validation rollout by checkpoint</b><span>Best checkpoint highlighted by result</span></div><img class="figure" loading="lazy" src="research/figures/02_mlp_rollout_validation.png" alt="Validation rollout error across training checkpoints"><p class="chartExplain">The best saved validation rollout is 0.00406 at epoch 130. Training all the way to epoch 160 does not make the final checkpoint automatically better.</p></article>
- <article class="panel"><div class="panelHead"><b>Where generalization is hardest</b><span>Held-out rays</span></div><img class="figure" loading="lazy" src="research/figures/17_mlp_ray_rmse.png" alt="MLP error by held out test ray"><p class="chartExplain">The near-critical ray is the stress test. A low average error can hide a much larger error on one difficult trajectory.</p></article>
+ <article class="panel wide"><div class="panelHead"><b>Training loss vs validation loss</b><span>MLP · 160 epochs</span></div><img class="figure" loading="lazy" src="research/figures/01_mlp_learning_curves.png" alt="Training and validation loss showing the generalization gap"></article>
+ <article class="panel"><div class="panelHead"><b>Validation rollout by checkpoint</b><span>Best checkpoint highlighted by result</span></div><img class="figure" loading="lazy" src="research/figures/02_mlp_rollout_validation.png" alt="Validation rollout error across training checkpoints"></article>
+ <article class="panel"><div class="panelHead"><b>Where generalization is hardest</b><span>Held-out rays</span></div><img class="figure" loading="lazy" src="research/figures/17_mlp_ray_rmse.png" alt="MLP error by held out test ray"></article>
 </div>
-<div class="note"><strong>Takeaway:</strong> choose checkpoints using validation performance, then report final accuracy on a separate held-out test set. Do not select a model by training loss alone.</div>
+
 
 <div class="overfitLab reveal">
  <article class="overfitVisual">
@@ -344,7 +344,7 @@ section{background:linear-gradient(180deg,rgba(4,8,14,.54),rgba(4,8,14,.72))}
  <div class="overfitSteps">
   <div class="overfitStep"><b>01 / WHAT WE ACTUALLY SAW</b><strong>Epoch 130</strong><span>Best saved validation rollout RMSE: <b>0.004059</b>.</span></div>
   <div class="overfitStep"><b>02 / WHY IT MATTERS</b><strong>160 ≠ automatically better</strong><span>The run continued to epoch 160; the final checkpoint was not the best validation checkpoint.</span></div>
-  <div class="overfitStep"><b>03 / SCIENTIFIC CAUTION</b><strong>Generalization warning</strong><span>The actual rollout-validation curve is noisy. Present this as checkpoint-selection / overfitting risk, not proof that every validation metric rose smoothly.</span></div>
+  
  </div>
 </div>
 </section>
@@ -362,7 +362,7 @@ section{background:linear-gradient(180deg,rgba(4,8,14,.54),rgba(4,8,14,.72))}
    <div class="budgetFigure figureCard"><div class="panelHead"><b style="color:var(--amber)">PPO · POLICY LEARNING</b><span>TRAINING CURVE</span></div><img class="budgetImg" id="budgetPpo" loading="lazy" src="research/figures/18_ppo_timeline_1.png" alt="PPO ten-second training budget curve"><small><span>PPO</span><span id="ppoHorizon">10 SEC</span></small></div>
    <div class="budgetFigure figureCard"><div class="panelHead"><b style="color:var(--cyan)">MLP · SUPERVISED LEARNING</b><span>SCENARIO CURVE</span></div><img class="budgetImg" id="budgetMlp" loading="lazy" src="research/figures/24_mlp_timeline_1.png" alt="MLP ten-second training budget curve"><small><span>MLP</span><span id="mlpHorizon">10 SEC</span></small></div>
   </div>
-  <aside class="budgetReadout"><div><label>THE STORY AT THIS STAGE</label><strong id="budgetStatus">FIRST STEPS</strong><p id="budgetExplanation">Watch the two learning approaches begin to separate.</p></div></aside>
+  
  </div>
  
  <div class="budgetOrbitPanel">
@@ -373,16 +373,16 @@ section{background:linear-gradient(180deg,rgba(4,8,14,.54),rgba(4,8,14,.72))}
   <img class="budgetOrbitPlot" id="budgetOrbitPlot" src="research/figures/25_budget_orbit_1.png" alt="Matplotlib plot comparing the DOP853 reference photon path with PPO's predicted path around a Schwarzschild black hole">
   <div class="budgetOrbitMeta"><span id="budgetOrbitHorizon">10 SEC · PPO PATH</span><span>TEST RAY 11 · r₀ = 8.96 rₛ</span><span>BLACK HOLE · rₛ = 1</span></div>
  </div>
- <div class="budgetFoot"><span>PPO + MLP · 12 TRAINING CURVES</span><span>SELECT A TIME HORIZON TO EXPLORE THE CURVES</span></div>
+ 
 </div>
 </section>
 <section id="compare">
 <div class="modelDivider"><span>05 — HEAD TO HEAD</span><i></i><b>MLP VS PPO</b></div>
 <div class="head"><div><div class="index">PART 04 / DIRECT COMPARISON</div><h2>Same rays.<br>Different results.</h2></div><p class="intro">Both models are evaluated on the same five held-out trajectories against the DOP853 reference. Lower normalized RMSE means a closer prediction. The MLP is the clear winner in this experiment.</p></div>
 <div class="grid reveal">
- <article class="panel wide"><div class="panelHead"><b>Per-ray comparison · PPO vs MLP</b><span>Same five held-out rays · lower is better</span></div><img class="figure" loading="lazy" src="research/figures/04_heldout_ray_comparison.png" alt="PPO and MLP normalized RMSE for the same held out rays"><p class="chartExplain">This is the direct comparison: each ray has a PPO result and an MLP result. The MLP is lower across the test set; the near-critical case is still the hardest for both.</p></article>
- <article class="panel"><div class="panelHead"><b>Mean u and v error</b><span>Both state components</span></div><img class="figure" loading="lazy" src="research/figures/06_mean_error_comparison.png" alt="Mean state component error comparison between PPO and MLP"><p class="chartExplain">A compact view of the average error in each state variable for both methods.</p></article>
- <article class="panel"><div class="panelHead"><b>Trajectory overlay</b><span>Actual vs predicted paths</span></div><img class="figure" loading="lazy" src="research/figures/05_reference_trajectory_gallery.png" alt="Reference and predicted photon trajectory gallery"><p class="chartExplain">The trajectory view connects the numerical score to the physical picture: how closely does each learned curve follow the reference path?</p></article>
+ <article class="panel wide"><div class="panelHead"><b>Per-ray comparison · PPO vs MLP</b><span>Same five held-out rays · lower is better</span></div><img class="figure" loading="lazy" src="research/figures/04_heldout_ray_comparison.png" alt="PPO and MLP normalized RMSE for the same held out rays"></article>
+ <article class="panel"><div class="panelHead"><b>Mean u and v error</b><span>Both state components</span></div><img class="figure" loading="lazy" src="research/figures/06_mean_error_comparison.png" alt="Mean state component error comparison between PPO and MLP"></article>
+ <article class="panel"><div class="panelHead"><b>Trajectory overlay</b><span>Actual vs predicted paths</span></div><img class="figure" loading="lazy" src="research/figures/05_reference_trajectory_gallery.png" alt="Reference and predicted photon trajectory gallery"></article>
 </div>
 <div class="compareBox reveal"><div class="index">THE RESULT / FIVE HELD-OUT RAYS</div><h3>MLP beats PPO<br>on this benchmark.</h3><p class="intro">Mean normalized RMSE from the saved paired comparison. Lower is better.</p>
  <div class="scoreGrid">
@@ -536,17 +536,7 @@ document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')$('present')
 })();
 
  // Interactive 10-second-to-10-day figure explorer. All twelve original scenario plots remain available.
- const budgetLabels=['10 seconds','1 minute','10 minutes','1 hour','1 day','10 days'];
- const budgetNotes=[
-  ['FIRST STEPS','The earliest phase: both approaches begin shaping their predictions.'],
-  ['LEARNING TAKES SHAPE','Compare the first clear movement in the PPO and MLP curves.'],
-  ['THE GAP EMERGES','See how the two approaches develop as the training budget grows.'],
-  ['A LONGER RUN','Follow the changing learning curves across an hour of training.'],
-  ['EXTENDED LEARNING','Explore the one-day horizon and the separation between the approaches.'],
-  ['TEN-DAY HORIZON','The full journey: compare the long-range behavior of PPO and MLP.']
- ];
-
-  const budgetEl=id=>document.getElementById(id);
+ const budgetLabels=['10 seconds','1 minute','10 minutes','1 hour','1 day','10 days'];const budgetEl=id=>document.getElementById(id);
  function setBudget(i){
   const n=Math.max(0,Math.min(5,i)),label=budgetLabels[n],suffix=n+1;
   const ppo=budgetEl('budgetPpo'),mlp=budgetEl('budgetMlp');
@@ -558,8 +548,6 @@ document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')$('present')
   budgetEl('budgetTitle').textContent=label;
   budgetEl('ppoHorizon').textContent=label.toUpperCase();
   budgetEl('mlpHorizon').textContent=label.toUpperCase();
-  budgetEl('budgetStatus').textContent=budgetNotes[n][0];
-  budgetEl('budgetExplanation').textContent=budgetNotes[n][1];
 
   const orbit=budgetEl('budgetOrbitPlot');
   if(orbit){orbit.src='research/figures/25_budget_orbit_'+suffix+'.png';orbit.alt='DOP853 reference and PPO predicted photon paths for '+label+' budget';}
