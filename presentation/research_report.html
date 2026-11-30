@@ -153,7 +153,7 @@ body.presenting .top{opacity:0;pointer-events:none}
  </div>
 </div>
 
-<section id="orbitLab" class="orbitLab"><div class="head"><div><div class="index">PART 01 / BLACK HOLE & PHOTON JOURNEY</div><h2>Watch the<br>light bend.</h2></div><p class="intro">This is not a decorative orbit. Every curve below is reconstructed from the saved model-arena predictions CSV and compared with the DOP853 numerical reference.</p></div>
+<section id="orbitLab" class="orbitLab"><div class="head"><div><div class="index">PART 01 / BLACK HOLE & PHOTON JOURNEY</div><h2>Watch the<br>light bend.</h2></div><p class="intro">Follow one photon from its incoming path, around the black hole, and back out to infinity. The glowing curve is the saved DOP853 numerical reference.</p></div>
 <div class="orbitShell reveal"><div class="orbitTop"><div><div class="eyebrow">SCHWARZSCHILD SPACETIME · PHOTON SCATTERING</div><div class="orbitTitle">ONE PHOTON. ONE BENT PATH.</div></div><div class="orbitTag">DOP853 NUMERICAL REFERENCE</div></div>
 <div class="orbitCanvasWrap">
  <video class="orbitVideo" autoplay muted loop playsinline preload="metadata"><source src="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_Stationary_WebSize.webm" type="video/webm"><source src="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_Stationary_WebSize.mp4" type="video/mp4"></video>
@@ -230,7 +230,7 @@ function drawOrbit(){
   g.strokeStyle=colors[key];g.lineWidth=key==='ref'?3.1:2.1;g.globalAlpha=key==='ref'?.98:.88;g.shadowBlur=key==='ref'?12:6;g.shadowColor=colors[key];g.stroke();g.shadowBlur=0;g.globalAlpha=1;
   const p=pts[Math.min(end-1,pts.length-1)];g.fillStyle=colors[key];g.beginPath();g.arc(cx+p.x*scale,cy+p.y*scale,key==='ref'?4.5:3.8,0,Math.PI*2);g.fill();
  }
- $('orbitProgress').textContent='RAY '+id+' · '+Math.round(progress*100)+'%';
+ $('orbitProgress').textContent='PHOTON · '+Math.round(progress*100)+'%';
  $('activeModel').textContent='DOP853 REFERENCE';
  $('activeSamples').textContent='Complete incoming → outgoing path';
  drawIntroPhoton();
