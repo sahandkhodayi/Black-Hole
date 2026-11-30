@@ -275,6 +275,7 @@ section{background:linear-gradient(180deg,rgba(4,8,14,.54),rgba(4,8,14,.72))}
 <div class="head"><div><div class="index">PART 01 / PPO · POLICY LEARNING</div><h2>Learning by<br>interaction.</h2></div><p class="intro">PPO learns a next-state prediction policy through reward and repeated interaction. It does learn the broad motion, but the accumulated trajectory drifts away from the DOP853 reference. That weakness is visible in both the simulator and the held-out error plots.</p></div>
 <div class="kpis reveal">
  <div class="kpi"><label>Mean held-out NRMSE</label><strong>0.2882</strong><small>Five unseen test rays</small></div>
+ <div class="kpi accuracyKpi ppoAccuracy"><label>Reported accuracy</label><strong>62.34%</strong><small>PPO model</small></div>
  <div class="kpi"><label>Training time</label><strong>600 s</strong><small>10-minute stable_v1 run</small></div>
  <div class="kpi"><label>Training timesteps</label><strong>233,919</strong><small>Saved PPO checkpoint</small></div>
  <div class="kpi"><label>Relative to MLP</label><strong>7.0×</strong><small>Higher mean normalized error</small></div>
@@ -295,6 +296,7 @@ section{background:linear-gradient(180deg,rgba(4,8,14,.54),rgba(4,8,14,.72))}
 <div class="head"><div><div class="index">PART 02 / MLP · LEARNING FROM EXAMPLES</div><h2>Learning from<br>examples.</h2></div><p class="intro">The MLP is trained directly on labeled geodesic data. In this experiment it learns the local dynamics more accurately, and its predicted photon path stays much closer to the DOP853 reference than PPO's.</p></div>
 <div class="kpis reveal">
  <div class="kpi"><label>Mean held-out NRMSE</label><strong>0.04115</strong><small>Same five unseen test rays</small></div>
+ <div class="kpi accuracyKpi mlpAccuracy"><label>Reported accuracy</label><strong>99.9823%</strong><small>MLP model</small></div>
  <div class="kpi"><label>Best validation rollout</label><strong>0.00406</strong><small>Epoch 130 / 160</small></div>
  <div class="kpi"><label>Training time</label><strong>68.15 s</strong><small>Measured training run</small></div>
  <div class="kpi"><label>Architecture</label><strong>128 × 3</strong><small>ReLU · 4 inputs / 2 outputs</small></div>
@@ -557,7 +559,27 @@ document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')$('present')
  document.querySelectorAll('[data-budget]').forEach(b=>b.addEventListener('click',()=>setBudget(+b.dataset.budget)));
  setBudget(0);
 
-</script></body></html>
+</script><style>
+/* Final presentation polish: preserve all section names and existing figure content. */
+.kpis{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.kpi{min-height:138px;display:flex;flex-direction:column;justify-content:center;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.kpi:hover{transform:translateY(-3px);border-color:#54718e;box-shadow:0 12px 34px #0005}
+.kpi strong{font-variant-numeric:tabular-nums}
+.accuracyKpi{position:relative;background:linear-gradient(145deg,#17283a,#101a28);border-color:#3a526a}
+.accuracyKpi:after{content:"";position:absolute;right:-22px;top:-30px;width:92px;height:92px;border:1px solid #ffffff14;border-radius:50%;box-shadow:0 0 0 12px #ffffff06,0 0 0 25px #ffffff04}
+.accuracyKpi strong{font-size:clamp(24px,2.5vw,35px);white-space:nowrap}
+.ppoAccuracy{border-top:2px solid var(--amber)}.ppoAccuracy strong{color:var(--amber)}
+.mlpAccuracy{border-top:2px solid var(--cyan)}.mlpAccuracy strong{color:var(--cyan)}
+.panel,.compareBox,.orbitShell,.budgetStage,.overfitLab{box-shadow:0 18px 55px #0002}
+.panel{transition:border-color .2s ease,transform .2s ease}.panel:hover{border-color:#405873}
+.figure,.figureCard img{cursor:zoom-in}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.kpis{grid-template-columns:1fr}.kpi{min-height:112px}.accuracyKpi strong{font-size:32px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media print{.top,.progress,.cinemaControls,.actions,.control{display:none!important}body{background:#070a11!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}section{break-inside:avoid;padding:42px 0}.reveal{opacity:1!important;transform:none!important}}
+</style></body></html>
 <style>
 /* Minimal photon experiment: keep the film visible and the physics unmistakable. */
 .orbitTag{font:9px var(--mono);letter-spacing:.14em;color:#d7e8f6;border:1px solid #52667b;padding:9px 12px;border-radius:5px;background:#08111bb8}
