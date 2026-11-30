@@ -561,7 +561,9 @@ document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')$('present')
   budgetEl('budgetStatus').textContent=budgetNotes[n][0];
   budgetEl('budgetExplanation').textContent=budgetNotes[n][1];
 
-  const orbit=budgetEl('budgetOrbitPlot');\n  if(orbit){orbit.src='research/figures/25_budget_orbit_'+suffix+'.png';orbit.alt='DOP853 reference and PPO predicted photon paths for '+label+' budget';}\n  budgetEl('budgetOrbitHorizon').textContent=label.toUpperCase()+' · PPO PATH';
+  const orbit=budgetEl('budgetOrbitPlot');
+  if(orbit){orbit.src='research/figures/25_budget_orbit_'+suffix+'.png';orbit.alt='DOP853 reference and PPO predicted photon paths for '+label+' budget';}
+  budgetEl('budgetOrbitHorizon').textContent=label.toUpperCase()+' · PPO PATH';
   budgetEl('budgetProgress').style.width=((n+1)/6*100)+'%';
   budgetEl('budgetSubtitle').textContent=n===5?'Ten days of learning, viewed side by side.':(n<3?'Watch the early learning dynamics unfold.':'Explore how the two approaches develop over a longer horizon.');
   document.querySelectorAll('[data-budget]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.budget===n)));
