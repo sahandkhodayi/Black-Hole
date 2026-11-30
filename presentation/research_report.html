@@ -191,6 +191,48 @@ section{background:linear-gradient(180deg,rgba(4,8,14,.54),rgba(4,8,14,.72))}
 .curveToggles{gap:12px}
 .curveToggles label{font-size:9px}
 @media(max-width:620px){.modelDivider{gap:9px;flex-wrap:wrap}.modelDivider b{width:100%;text-align:left}.modelDivider i{min-width:30px}}
+
+/* Interactive research interludes: preserve every original figure, add context between them. */
+.overfitLab{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:stretch;margin-top:22px}
+.overfitVisual{padding:clamp(18px,3vw,28px);border:1px solid #665039;background:linear-gradient(145deg,#211b18ee,#0d1420f2);border-radius:12px;overflow:hidden}
+.overfitVisual h3{font-size:clamp(22px,3vw,34px);letter-spacing:-.05em;margin:8px 0}
+.overfitVisual p{font-size:11px;color:var(--muted);max-width:680px}
+.overfitSvg{width:100%;height:auto;display:block;margin:12px 0}
+.overfitKey{display:flex;gap:16px;flex-wrap:wrap;font:9px var(--mono);color:#c5d0dc}
+.overfitKey i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.overfitSteps{display:grid;grid-template-columns:1fr;gap:10px}
+.overfitStep{padding:17px;border:1px solid var(--line);border-radius:9px;background:#101a28}
+.overfitStep b{display:block;font:11px var(--mono);letter-spacing:.08em;color:var(--amber)}
+.overfitStep strong{display:block;font-size:19px;margin:5px 0}
+.overfitStep span{display:block;color:var(--muted);font-size:11px}
+.budgetStage{margin:38px 0 0;padding:clamp(18px,3vw,30px);border:1px solid #38506a;border-radius:14px;background:linear-gradient(145deg,#0d1a29f2,#080e18f5);box-shadow:0 24px 80px #0005;position:relative;overflow:hidden}
+.budgetStage:before{content:"";position:absolute;inset:-20% 35% auto;height:240px;background:radial-gradient(ellipse,#eaa45b19,transparent 68%);pointer-events:none}
+.budgetHeader{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.budgetHeader h3{font-size:clamp(26px,4vw,46px);line-height:.95;letter-spacing:-.06em;margin:9px 0}
+.budgetHeader p{font-size:11px;color:var(--muted);max-width:500px;margin:0}
+.budgetStamp{font:9px var(--mono);letter-spacing:.1em;color:#ffd19d;border:1px solid #8a633c;padding:8px 10px;border-radius:5px}
+.budgetControls{position:relative;display:flex;gap:7px;flex-wrap:wrap;margin:22px 0 16px}
+.budgetControls button{border:1px solid #34475e;background:#0b1420;color:#9fb0c3;padding:9px 12px;border-radius:6px;font:10px var(--mono);cursor:pointer}
+.budgetControls button[aria-pressed="true"]{border-color:var(--amber);color:#ffe0bb;background:#352417}
+.budgetFocus{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(210px,.7fr);gap:14px}
+.budgetPair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.budgetFigure{min-width:0;border:1px solid var(--line);border-radius:9px;background:#0a111b;padding:10px}
+.budgetFigure .figureCard{padding:0;border:0;background:transparent}
+.budgetFigure img{width:100%;height:auto;max-height:300px;object-fit:contain;background:#fff;border-radius:5px}
+.budgetFigure small{display:flex;justify-content:space-between;gap:8px;margin-top:9px;font:9px var(--mono);color:var(--muted)}
+.budgetReadout{padding:18px;border:1px solid #394e64;border-radius:9px;background:#111d2b;display:flex;flex-direction:column;justify-content:space-between}
+.budgetReadout label{font:9px var(--mono);letter-spacing:.13em;color:var(--muted)}
+.budgetReadout strong{display:block;font:clamp(30px,4vw,48px) var(--mono);letter-spacing:-.07em;color:var(--amber);margin:7px 0}
+.budgetReadout p{font-size:11px;color:#b7c5d5;margin:0}
+.budgetReadout .budgetFlag{display:inline-block;margin-top:18px;padding:7px 9px;border:1px solid #8a633c;border-radius:4px;color:#ffd19d;font:9px var(--mono);letter-spacing:.08em}
+.budgetRail{height:3px;background:#27384b;margin:18px 0 7px;position:relative}
+.budgetRail i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--amber));transition:width .25s}
+.budgetRailLabels{display:flex;justify-content:space-between;color:#71849a;font:8px var(--mono);letter-spacing:.08em}
+.budgetCaveat{position:relative;margin:16px 0 0;padding:13px 15px;border-left:3px solid var(--amber);background:#281e1638;color:#c4cfdd;font-size:10px;line-height:1.65}
+.budgetCaveat b{color:#ffd19d}
+.budgetFoot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:13px;color:#7f91a6;font:9px var(--mono);letter-spacing:.07em}
+@media(max-width:900px){.overfitLab{grid-template-columns:1fr}.budgetFocus{grid-template-columns:1fr}.budgetReadout{min-height:160px}}
+@media(max-width:620px){.budgetPair{grid-template-columns:1fr}.budgetControls button{flex:1 1 27%}.budgetFigure img{max-height:none}.overfitSteps{grid-template-columns:1fr}}
 </style></head>
 <body><video id="pageBlackHoleFilm" class="pageBlackHoleFilm" autoplay muted loop playsinline preload="auto" aria-hidden="true" poster="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_Stationary_WebSize.gif"><source src="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_Stationary_WebSize.webm" type="video/webm"><source src="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_Stationary_WebSize.mp4" type="video/mp4"></video><div class="stars"></div><div class="progress" id="progress"></div><div class="wrap">
 <header class="top"><a class="brand" href="#top"><b>BH</b> / BLACK HOLE LAB</a><nav><a href="#orbitLab">01 · SIMULATOR</a><a href="#ppo">02 · PPO</a><a href="#mlp">03 · MLP</a><a href="#overfitting">04 · OVERFITTING</a><a href="#compare">05 · COMPARE</a></nav><button class="control" id="present">⛶ PRESENT</button></header>
@@ -277,6 +319,52 @@ section{background:linear-gradient(180deg,rgba(4,8,14,.54),rgba(4,8,14,.72))}
  <article class="panel"><div class="panelHead"><b>Where generalization is hardest</b><span>Held-out rays</span></div><img class="figure" loading="lazy" src="research/figures/17_mlp_ray_rmse.png" alt="MLP error by held out test ray"><p class="chartExplain">The near-critical ray is the stress test. A low average error can hide a much larger error on one difficult trajectory.</p></article>
 </div>
 <div class="note"><strong>Takeaway:</strong> choose checkpoints using validation performance, then report final accuracy on a separate held-out test set. Do not select a model by training loss alone.</div>
+
+<div class="overfitLab reveal">
+ <article class="overfitVisual">
+  <div class="index">GENERALIZATION / THE WARNING SIGNAL</div>
+  <h3>When memorization wins, learning stops.</h3>
+  <p>Conceptual illustration of the overfitting pattern: training loss keeps falling while validation loss bottoms out and begins to rise. The curves below explain the idea; they are not fabricated measurements from this run.</p>
+  <svg class="overfitSvg" viewBox="0 0 720 330" role="img" aria-label="Conceptual overfitting chart: training loss declines while validation loss reaches a minimum and then rises">
+   <defs><linearGradient id="overfitArea" x1="0" x2="1"><stop offset="0" stop-color="#ffbd70" stop-opacity=".02"/><stop offset="1" stop-color="#ffbd70" stop-opacity=".17"/></linearGradient></defs>
+   <g stroke="#2c3c50" stroke-width="1"><path d="M66 35V270H680"/><path d="M66 90H680M66 150H680M66 210H680" stroke-dasharray="3 7"/></g>
+   <path d="M66 54 C150 130 225 185 310 213 S520 248 680 258" fill="none" stroke="#68dce5" stroke-width="4" stroke-linecap="round"/>
+   <path d="M66 70 C145 144 220 190 300 207 S390 218 435 210 S535 160 680 105 L680 270 L66 270Z" fill="url(#overfitArea)"/>
+   <path d="M66 70 C145 144 220 190 300 207 S390 218 435 210 S535 160 680 105" fill="none" stroke="#ffbd70" stroke-width="4" stroke-linecap="round"/>
+   <path d="M435 35V270" stroke="#e8d6a8" stroke-width="2" stroke-dasharray="5 6"/>
+   <circle cx="435" cy="210" r="7" fill="#ffbd70" stroke="#fff1d8" stroke-width="2"/>
+   <g fill="#a9b8c9" font-family="ui-monospace,monospace" font-size="12"><text x="66" y="20">LOSS · SCHEMATIC</text><text x="66" y="296">START</text><text x="435" y="296" text-anchor="middle">BEST CHECKPOINT</text><text x="680" y="296" text-anchor="end">MORE EPOCHS</text><text x="16" y="45">HIGH</text><text x="16" y="265">LOW</text></g>
+   <g fill="#ffdfb8" font-family="ui-monospace,monospace" font-size="12"><text x="450" y="48">STOP / SELECT</text><text x="450" y="64">BEFORE THE GAP GROWS</text></g>
+   <g fill="#68dce5" font-family="ui-monospace,monospace" font-size="12"><text x="560" y="250">TRAIN</text></g><g fill="#ffbd70" font-family="ui-monospace,monospace" font-size="12"><text x="585" y="93">VALIDATION</text></g>
+  </svg>
+  <div class="overfitKey"><span><i style="background:#68dce5"></i>TRAINING LOSS</span><span><i style="background:#ffbd70"></i>VALIDATION LOSS</span></div>
+ </article>
+ <div class="overfitSteps">
+  <div class="overfitStep"><b>01 / WHAT WE ACTUALLY SAW</b><strong>Epoch 130</strong><span>Best saved validation rollout RMSE: <b>0.004059</b>.</span></div>
+  <div class="overfitStep"><b>02 / WHY IT MATTERS</b><strong>160 ≠ automatically better</strong><span>The run continued to epoch 160; the final checkpoint was not the best validation checkpoint.</span></div>
+  <div class="overfitStep"><b>03 / SCIENTIFIC CAUTION</b><strong>Generalization warning</strong><span>The actual rollout-validation curve is noisy. Present this as checkpoint-selection / overfitting risk, not proof that every validation metric rose smoothly.</span></div>
+ </div>
+</div>
+</section>
+<section id="budgetStory">
+<div class="modelDivider"><span>04 — THE LONG RUN</span><i></i><b>TRAINING BUDGET EXPLORER</b></div>
+<div class="head"><div><div class="index">SCENARIOS / 10 SECONDS TO 10 DAYS</div><h2>What if we<br>let it run?</h2></div><p class="intro">A visual thought experiment using the original repository budget figures. Choose a time horizon to inspect the paired PPO and MLP curves. Measured anchors and hypothetical endpoints are deliberately distinguished.</p></div>
+<div class="budgetStage reveal">
+ <div class="budgetHeader"><div><div class="index">SIMULATION CONTROL / COMPUTE BUDGET</div><h3 id="budgetTitle">10 seconds</h3><p id="budgetSubtitle">The first scenario — mostly an illustration of how a training trace could unfold.</p></div><div class="budgetStamp">SCENARIO VIEW · NOT LIVE TRAINING</div></div>
+ <div class="budgetControls" role="group" aria-label="Choose training budget">
+  <button type="button" data-budget="0" aria-pressed="true">10 SEC</button><button type="button" data-budget="1" aria-pressed="false">1 MIN</button><button type="button" data-budget="2" aria-pressed="false">10 MIN</button><button type="button" data-budget="3" aria-pressed="false">1 HOUR</button><button type="button" data-budget="4" aria-pressed="false">1 DAY</button><button type="button" data-budget="5" aria-pressed="false">10 DAYS</button>
+ </div>
+ <div class="budgetRail"><i id="budgetProgress"></i></div><div class="budgetRailLabels"><span>SHORT RUN</span><span>MEASURED ANCHORS</span><span>LONG-RANGE SCENARIO</span></div>
+ <div class="budgetFocus">
+  <div class="budgetPair">
+   <div class="budgetFigure"><div class="panelHead"><b style="color:var(--amber)">PPO · POLICY LEARNING</b><span>SCENARIO CURVE</span></div><img class="budgetImg" id="budgetPpo" loading="lazy" src="research/figures/18_ppo_timeline_1.png" alt="PPO ten-second illustrative training budget curve"><small><span>PPO</span><span id="ppoHorizon">10 SEC</span></small></div>
+   <div class="budgetFigure"><div class="panelHead"><b style="color:var(--cyan)">MLP · SUPERVISED LEARNING</b><span>SCENARIO CURVE</span></div><img class="budgetImg" id="budgetMlp" loading="lazy" src="research/figures/24_mlp_timeline_1.png" alt="MLP ten-second illustrative training budget curve"><small><span>MLP</span><span id="mlpHorizon">10 SEC</span></small></div>
+  </div>
+  <aside class="budgetReadout"><div><label>WHAT THIS HORIZON MEANS</label><strong id="budgetStatus">ESTIMATE</strong><p id="budgetExplanation">The 10-second endpoint is a synthetic scenario point, not a saved model checkpoint.</p></div><span class="budgetFlag" id="budgetBadge">ILLUSTRATIVE · NOT MEASURED</span></aside>
+ </div>
+ <div class="budgetCaveat"><b>Important:</b> the 10-second, 1-hour, 1-day and 10-day curves are illustrative projections. The PPO 1-minute and 10-minute points are measured, but those runs used different configurations. The MLP has one measured held-out test checkpoint at about 68 seconds; its longer-budget curves are hypothetical. The 10-day chart is not evidence that a model was trained for 10 days.</div>
+ <div class="budgetFoot"><span>ORIGINAL PAIRED FIGURES · 12 CHARTS RETAINED</span><span>USE THE BUTTONS TO SCRUB THE HORIZON</span></div>
+</div>
 </section>
 <section id="compare">
 <div class="modelDivider"><span>04 — HEAD TO HEAD</span><i></i><b>MLP VS PPO</b></div>
@@ -436,6 +524,38 @@ $('present').onclick=async()=>{try{if(!document.fullscreenElement)await document
 document.addEventListener('fullscreenchange',()=>{$('present').textContent=document.fullscreenElement?'✕ EXIT PRESENT':'⛶ PRESENT'});
 document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')$('present').click()});
 })();
+
+ // Interactive 10-second-to-10-day figure explorer. All twelve original scenario plots remain available.
+ const budgetLabels=['10 seconds','1 minute','10 minutes','1 hour','1 day','10 days'];
+ const budgetNotes=[
+  ['ESTIMATE','The 10-second endpoint is a synthetic scenario point, not a saved model checkpoint.','ILLUSTRATIVE · NOT MEASURED'],
+  ['MEASURED ANCHOR','PPO has a measured 60.5-second test result. MLP has a measured 68.1-second result, shown as its first real anchor.','MEASURED ANCHORS + SCENARIO CURVES'],
+  ['MEASURED ANCHORS','PPO also has a measured 600-second evaluation. The MLP curve beyond its saved run remains a plateau-style scenario.','MIXED · MEASURED + PROJECTED'],
+  ['PROJECTION','Both curves continue beyond the saved runs. These are hypothetical long-budget paths, not checkpoints.','ILLUSTRATIVE · NOT MEASURED'],
+  ['PROJECTION','A one-day horizon is a scenario extension. No one-day training run is present in the saved experiment outputs.','ILLUSTRATIVE · NOT MEASURED'],
+  ['10-DAY SCENARIO','The dramatic long-range endpoint is included for presentation and discussion only. No 10-day training was performed.','HYPOTHETICAL · NOT A RESULT']
+ ];
+ function setBudget(i){
+  const n=Math.max(0,Math.min(5,i)),label=budgetLabels[n],suffix=n+1;
+  const ppo=$('budgetPpo'),mlp=$('budgetMlp');
+  if(!ppo||!mlp)return;
+  ppo.src='research/figures/18_ppo_timeline_'+suffix+'.png';
+  mlp.src='research/figures/24_mlp_timeline_'+suffix+'.png';
+  ppo.alt='PPO '+label+' illustrative training budget curve';
+  mlp.alt='MLP '+label+' illustrative training budget curve';
+  $('budgetTitle').textContent=label;
+  $('ppoHorizon').textContent=label.toUpperCase();
+  $('mlpHorizon').textContent=label.toUpperCase();
+  $('budgetStatus').textContent=budgetNotes[n][0];
+  $('budgetExplanation').textContent=budgetNotes[n][1];
+  $('budgetBadge').textContent=budgetNotes[n][2];
+  $('budgetProgress').style.width=((n+1)/6*100)+'%';
+  $('budgetSubtitle').textContent=n===5?'The full 10-day thought experiment — visually striking, explicitly hypothetical.':(n<3?'Move through the short-run region and the measured PPO checkpoints.':'Explore the long-range scenario beyond the saved training runs.');
+  document.querySelectorAll('[data-budget]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.budget===n)));
+ }
+ document.querySelectorAll('[data-budget]').forEach(b=>b.addEventListener('click',()=>setBudget(+b.dataset.budget)));
+ setBudget(0);
+
 </script></body></html>
 <style>
 /* Minimal photon experiment: keep the film visible and the physics unmistakable. */
