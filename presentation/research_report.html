@@ -146,6 +146,9 @@ section{background:linear-gradient(180deg,rgba(4,8,14,.54),rgba(4,8,14,.72))}
 #orbitCanvas{height:clamp(390px,55vw,650px)}
 .orbitCanvasWrap:after{background:linear-gradient(0deg,rgba(2,5,10,.18),transparent 55%)}
 .orbitLegend{display:none}
+
+/* Keep the opening cinematic background clean: no second/stray photon trace. */
+#photonIntro,.cinemaControls{display:none!important}
 </style></head>
 <body><video id="pageBlackHoleFilm" class="pageBlackHoleFilm" autoplay muted loop playsinline preload="auto" aria-hidden="true" poster="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_Stationary_WebSize.gif"><source src="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_Stationary_WebSize.webm" type="video/webm"><source src="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_Stationary_WebSize.mp4" type="video/mp4"></video><div class="stars"></div><div class="progress" id="progress"></div><div class="wrap">
 <header class="top"><a class="brand" href="#top"><b>BH</b> / BLACK HOLE LAB</a><nav><a href="#orbitLab">01 · BLACK HOLE</a><a href="#ppo">02 · PPO</a><a href="#mlp">03 · NEURAL NET</a><a href="#compare">04 · COMPARE</a></nav><button class="control" id="present">⛶ PRESENT</button></header>
@@ -203,20 +206,40 @@ const $=id=>document.getElementById(id), colors={ref:'#eef6ff',MLP:'#63d8e6',PPO
 const labels={MLP:'MLP · SUPERVISED',PPO:'PPO · POLICY',PINN:'PINN · PHYSICS-INFORMED','Adaptive RL':'ADAPTIVE PPO · STEP CONTROLLER'};
 const ray={value:'27'},model={value:'ref'},canvas=$('orbitCanvas'),g=canvas.getContext('2d'),scrub=$('orbitScrub'),play=$('orbitPlay');let progress=0,running=true,last=0;
 function resizeOrbit(){const d=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect();canvas.width=Math.max(320,r.width*d);canvas.height=Math.max(300,r.height*d);g.setTransform(d,0,0,d,0,0);drawOrbit()}
-function pathPoints(id,key){
- const col=key==='ref'?1:({MLP:2,PPO:3,PINN:4,'Adaptive RL':5}[key]);
- const raw=T[id].map(p=>({phi:p[0],r:p[col]>0.00005?Math.min(17.5,1/p[col]):17.5}));
- const pts=[];
- for(let i=raw.length-1;i>=0;i--){const q=raw[i],a=Math.PI-q.phi;pts.push({x:q.r*Math.cos(a),y:q.r*Math.sin(a)})}
- for(let i=0;i<raw.length;i++){const q=raw[i],a=Math.PI+q.phi;pts.push({x:q.r*Math.cos(a),y:q.r*Math.sin(a)})}
+function pathPoints(id){
+ // Only the saved DOP853 reference is used in this simulator.
+ // Clip the true geodesic at the viewport radius; never clamp radius point-by-point
+ // (that creates an artificial arc/broken-looking curve at the edges).
+ const raw=T[id].map(p=>({phi:p[0],u:p[1]})).filter(p=>Number.isFinite(p.phi)&&Number.isFinite(p.u)&&p.u>0);
+ const branch=[];
+ for(let i=raw.length-1;i>=0;i--){const q=raw[i],r=1/q.u,a=Math.PI-q.phi;branch.push({x:r*Math.cos(a),y:r*Math.sin(a)})}
+ for(let i=1;i<raw.length;i++){const q=raw[i],r=1/q.u,a=Math.PI+q.phi;branch.push({x:r*Math.cos(a),y:r*Math.sin(a)})}
+ const limit=15.2,pts=[];
+ for(let i=0;i<branch.length;i++){
+  const p=branch[i],r=Math.hypot(p.x,p.y);
+  if(r<=limit){pts.push(p);continue}
+  if(i>0){const prev=branch[i-1],rp=Math.hypot(prev.x,prev.y);if(rp<limit){let lo=0,hi=1;for(let n=0;n<28;n++){const m=(lo+hi)/2,x=prev.x+(p.x-prev.x)*m,y=prev.y+(p.y-prev.y)*m;if(Math.hypot(x,y)<limit)lo=m;else hi=m}pts.push({x:prev.x+(p.x-prev.x)*lo,y:prev.y+(p.y-prev.y)*lo})}}
+  // Both ends are asymptotic: keep the clipped path contiguous and stop at the edge.
+  if(i>0)break;
+ }
  return pts;
+}
+function strokeSmooth(ctx,pts){
+ if(pts.length<2)return;
+ ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
+ if(pts.length===2){ctx.lineTo(pts[1].x,pts[1].y);return}
+ for(let i=1;i<pts.length-1;i++){
+  const mx=(pts[i].x+pts[i+1].x)/2,my=(pts[i].y+pts[i+1].y)/2;
+  ctx.quadraticCurveTo(pts[i].x,pts[i].y,mx,my);
+ }
+ ctx.lineTo(pts[pts.length-1].x,pts[pts.length-1].y);
 }
 const introCanvas=$('photonIntro'),introCtx=introCanvas.getContext('2d'),introScrub=$('introScrub'),introPlay=$('introPlay');
 function resizeIntro(){const d=Math.min(devicePixelRatio||1,2),r=introCanvas.getBoundingClientRect();introCanvas.width=Math.max(1,Math.round(r.width*d));introCanvas.height=Math.max(1,Math.round(r.height*d));introCtx.setTransform(d,0,0,d,0,0);drawIntroPhoton()}
 function drawIntroPhoton(){
  const w=introCanvas.clientWidth,h=introCanvas.clientHeight;if(!w||!h)return;
  introCtx.clearRect(0,0,w,h);
- const pts=pathPoints('27','ref'),scale=Math.min(w,h)/43,cx=w*.5,cy=h*.51;
+ const pts=pathPoints('27'),scale=Math.min(w,h)/43,cx=w*.5,cy=h*.51;
  const xy=p=>({x:cx+p.x*scale,y:cy+p.y*scale});
  const upto=Math.max(2,Math.floor(progress*(pts.length-1))+1);
  introCtx.save();introCtx.lineCap='round';introCtx.lineJoin='round';
@@ -259,13 +282,14 @@ function drawOrbit(){
  edge.addColorStop(0,'#000');edge.addColorStop(.72,'#010204');edge.addColorStop(.9,'#05080d');edge.addColorStop(1,'rgba(255,190,126,.25)');
  g.beginPath();g.arc(cx,cy,holeR,0,Math.PI*2);g.fillStyle=edge;g.shadowBlur=24;g.shadowColor='#000';g.fill();g.shadowBlur=0;
  g.restore();
- const id=ray.value,total=T[id].length,pts=pathPoints(id,'ref');
+ const id='27',pts=pathPoints(id);
  const upto=Math.max(2,Math.floor(progress*(pts.length-1))+1),end=Math.min(pts.length,upto);
  // Faint complete route, then the moving photon trail.
  g.save();g.lineCap='round';g.lineJoin='round';
- g.beginPath();pts.forEach((p,i)=>{const x=cx+p.x*scale,y=cy+p.y*scale;if(i===0)g.moveTo(x,y);else g.lineTo(x,y)});
+ const screenPts=pts.map(p=>({x:cx+p.x*scale,y:cy+p.y*scale}));
+ strokeSmooth(g,screenPts);
  g.setLineDash([5,9]);g.strokeStyle='rgba(218,235,249,.24)';g.lineWidth=1.7;g.stroke();g.setLineDash([]);
- g.beginPath();pts.slice(0,end).forEach((p,i)=>{const x=cx+p.x*scale,y=cy+p.y*scale;if(i===0)g.moveTo(x,y);else g.lineTo(x,y)});
+ strokeSmooth(g,screenPts.slice(0,end));
  g.strokeStyle='#f4fbff';g.lineWidth=3.2;g.shadowBlur=17;g.shadowColor='#9edfff';g.stroke();g.shadowBlur=0;
  const p=pts[Math.min(end-1,pts.length-1)],px=cx+p.x*scale,py=cy+p.y*scale;
  const glow=g.createRadialGradient(px,py,0,px,py,19);glow.addColorStop(0,'#fff');glow.addColorStop(.2,'rgba(174,232,255,.9)');glow.addColorStop(1,'rgba(100,190,255,0)');
@@ -275,7 +299,6 @@ function drawOrbit(){
  $('orbitProgress').textContent='PHOTON · '+Math.round(progress*100)+'%';
  $('activeModel').textContent='DOP853 REFERENCE';
  $('activeSamples').textContent='Incoming → bend → escape';
- drawIntroPhoton();
 }
 function sync(){scrub.value=Math.round(progress*1000);introScrub.value=Math.round(progress*1000);drawOrbit()}
 function setPlayLabels(){const label=running?'Ⅱ PAUSE':'▶ PLAY';play.textContent=label;introPlay.textContent=label}
