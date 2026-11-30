@@ -149,6 +149,36 @@ section{background:linear-gradient(180deg,rgba(4,8,14,.54),rgba(4,8,14,.72))}
 
 /* Keep the opening cinematic background clean: no second/stray photon trace. */
 #photonIntro,.cinemaControls{display:none!important}
+
+/* Multi-model photon paths + accuracy summary */
+.orbitTop{align-items:flex-start;flex-wrap:wrap}
+.orbitCurveControls{display:flex;align-items:flex-end;justify-content:flex-end;gap:14px;flex-wrap:wrap}
+.rayPicker{display:flex;flex-direction:column;gap:5px;color:var(--muted);font:9px var(--mono);letter-spacing:.1em}
+.rayPicker select{background:#0b1420;color:var(--ink);border:1px solid #354960;border-radius:5px;padding:8px 10px;font:10px var(--mono)}
+.curveToggles{display:flex;gap:8px 13px;flex-wrap:wrap;align-items:center;padding:9px 11px;border:1px solid #33475e;border-radius:7px;background:#07101bd9}
+.curveToggles label{display:flex;align-items:center;gap:5px;color:#d4dfeb;font:9px var(--mono);white-space:nowrap;cursor:pointer}
+.curveToggles input{accent-color:var(--cyan);margin:0}
+.swatch{display:inline-block;width:15px;height:3px;border-radius:4px}
+.swatch.ref{background:#f4fbff}.swatch.mlp{background:#63d8e6}.swatch.ppo{background:#ffb66c}.swatch.pinn{background:#c59bff}.swatch.adaptive{background:#82e1b5}
+.modelAccuracy{margin:30px 0;padding:clamp(20px,4vw,38px);border:1px solid #3b5068;border-radius:13px;background:linear-gradient(145deg,#142235ed,#09121ded);box-shadow:0 20px 70px #0005}
+.modelAccuracy h3{font-size:clamp(30px,4vw,48px);line-height:.98;letter-spacing:-.06em;margin:12px 0}
+.accuracyIntro{max-width:760px;color:var(--muted);font-size:12px}
+.accuracyGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:24px 0}
+.accuracyCard{padding:16px;border:1px solid var(--line);border-radius:8px;background:#0b1420}
+.accuracyCard>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.accuracyCard span{font:9px var(--mono);letter-spacing:.08em;color:var(--muted)}
+.accuracyCard strong{font:clamp(23px,3vw,34px) var(--mono);letter-spacing:-.06em;white-space:nowrap}
+.accuracyTrack{height:9px;margin:12px 0 8px;background:#263447;border-radius:20px;overflow:hidden}
+.accuracyTrack i{display:block;height:100%;border-radius:20px}
+.accuracyCard small{font:9px var(--mono);color:var(--muted)}
+.refScore strong{color:#f4fbff}.refScore .accuracyTrack i{background:#f4fbff}
+.mlpScore strong{color:#63d8e6}.mlpScore .accuracyTrack i{background:#63d8e6}
+.ppoScore strong{color:#ffb66c}.ppoScore .accuracyTrack i{background:#ffb66c}
+.pinnScore strong{color:#c59bff}.pinnScore .accuracyTrack i{background:#c59bff}
+.adaptiveScore{grid-column:1/-1}.adaptiveScore strong{color:#82e1b5}.adaptiveScore .accuracyTrack i{background:#82e1b5}
+.accuracyNote{margin:0;padding:13px 15px;border-left:3px solid var(--amber);background:#211a1238;color:#bdc9d7;font-size:11px;line-height:1.6}
+.accuracyNote b{color:var(--amber)}
+@media(max-width:700px){.orbitCurveControls{justify-content:flex-start;width:100%}.curveToggles{width:100%;gap:9px}.accuracyGrid{grid-template-columns:1fr}.adaptiveScore{grid-column:auto}.accuracyCard>div:first-child{align-items:flex-start;flex-direction:column;gap:5px}}
 </style></head>
 <body><video id="pageBlackHoleFilm" class="pageBlackHoleFilm" autoplay muted loop playsinline preload="auto" aria-hidden="true" poster="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_Stationary_WebSize.gif"><source src="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_Stationary_WebSize.webm" type="video/webm"><source src="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_Stationary_WebSize.mp4" type="video/mp4"></video><div class="stars"></div><div class="progress" id="progress"></div><div class="wrap">
 <header class="top"><a class="brand" href="#top"><b>BH</b> / BLACK HOLE LAB</a><nav><a href="#orbitLab">01 · BLACK HOLE</a><a href="#ppo">02 · PPO</a><a href="#mlp">03 · NEURAL NET</a><a href="#compare">04 · COMPARE</a></nav><button class="control" id="present">⛶ PRESENT</button></header>
@@ -172,7 +202,7 @@ section{background:linear-gradient(180deg,rgba(4,8,14,.54),rgba(4,8,14,.72))}
 </div>
 
 <section id="orbitLab" class="orbitLab"><div class="head"><div><div class="index">PART 01 / BLACK HOLE & PHOTON JOURNEY</div><h2>Watch the<br>light bend.</h2></div><p class="intro">Follow one photon from its incoming path, around the black hole, and back out to infinity. The glowing curve is the saved DOP853 numerical reference.</p></div>
-<div class="orbitShell reveal"><div class="orbitTop"><div><div class="eyebrow">SCHWARZSCHILD SPACETIME · PHOTON SCATTERING</div><div class="orbitTitle">ONE PHOTON. ONE BENT PATH.</div></div><div class="orbitTag">DOP853 NUMERICAL REFERENCE</div></div>
+<div class="orbitShell reveal"><div class="orbitTop"><div><div class="eyebrow">SCHWARZSCHILD SPACETIME · PHOTON SCATTERING</div><div class="orbitTitle">ONE PHOTON. MULTIPLE MODELS.</div></div><div class="orbitCurveControls"><label class="rayPicker">TEST RAY <select id="orbitRay"><option value="27" selected>27 · near-critical</option><option value="4">4</option><option value="1">1</option><option value="13">13</option><option value="8">8</option></select></label><div class="curveToggles"><label><input type="checkbox" data-curve="ref" checked><i class="swatch ref"></i>DOP853</label><label><input type="checkbox" data-curve="MLP" checked><i class="swatch mlp"></i>MLP</label><label><input type="checkbox" data-curve="PPO" checked><i class="swatch ppo"></i>PPO</label><label><input type="checkbox" data-curve="PINN" checked><i class="swatch pinn"></i>PINN</label><label><input type="checkbox" data-curve="Adaptive RL" checked><i class="swatch adaptive"></i>Adaptive RL</label></div></div></div>
 <div class="orbitCanvasWrap">
  <canvas id="orbitCanvas"></canvas><div class="orbitOverlay" id="orbitProgress">PHOTON · 0%</div></div>
 <div class="orbitBottom"><div class="orbitActions"><button class="control" id="orbitPlay">Ⅱ PAUSE</button><button class="control" id="orbitReset">↺ RESTART</button><label class="scrub">PHOTON JOURNEY <input id="orbitScrub" type="range" min="0" max="1000" value="0"><span class="timeMarks"><i>APPROACH</i><i>DEFLECTION</i><i>ESCAPE</i></span></label></div><div class="orbitStage"><small id="activeModel">DOP853 REFERENCE</small><b id="activeSamples">Complete incoming → outgoing path</b></div></div></div>
@@ -196,6 +226,13 @@ section{background:linear-gradient(180deg,rgba(4,8,14,.54),rgba(4,8,14,.72))}
 <section id="compare"><div class="head"><div><div class="index">PART 04 / HEAD-TO-HEAD</div><h2>Same rays.<br>Different results.</h2></div><p class="intro">Both state-prediction models are evaluated on the same five held-out trajectories. Adaptive solver control is deliberately kept separate.</p></div>
 <div class="grid reveal"><article class="panel wide"><div class="panelHead"><b>Per-ray normalized RMSE</b><span>Same five unseen trajectories · lower is better · log scale</span></div><img class="figure" loading="lazy" src="research/figures/04_heldout_ray_comparison.png" alt="04 heldout ray comparison.png"><p class="chartExplain">What this shows: PPO and MLP errors on exactly the same five unseen rays. Compare each pair ray by ray; lower is better.</p></article><article class="panel"><div class="panelHead"><b>Trajectory difficulty vs error</b><span>Closest approach · log scale</span></div><img class="figure" loading="lazy" src="research/figures/15_mlp_error_vs_impact.png" alt="15 mlp error vs impact.png"><p class="chartExplain">What this shows: whether prediction error changes as the photon passes closer to the black hole. The closest-approach cases are the hardest stress tests.</p></article><article class="panel"><div class="panelHead"><b>Component balance</b><span>Mean u and v RMSE · both models</span></div><img class="figure" loading="lazy" src="research/figures/06_mean_error_comparison.png" alt="06 mean error comparison.png"><p class="chartExplain">What this shows: average error in u and v for both state-prediction models. This is a component-level summary, not a separate experiment.</p></article></div>
 <div class="compareBox reveal"><div class="index">THE RESULT</div><h3>Mean test error<br>at a glance.</h3><p class="intro">Mean normalized RMSE over the same five held-out rays. Lower is better. PPO uses the saved 10-minute state-prediction result.</p><div class="scoreGrid"><div class="score"><label><span>PPO · STATE PREDICTION</span><span>HIGHER ERROR</span></label><strong>0.28818</strong><div class="track"><i style="width:100%;background:linear-gradient(90deg,#d28a43,#ffca80)"></i></div></div><div class="score"><label><span>MLP · SUPERVISED</span><span>LOWER ERROR</span></label><strong>0.04115</strong><div class="track"><i style="width:14.28%;background:linear-gradient(90deg,#43b7c8,#8de6df)"></i></div></div></div><div class="ratio"><strong>7.0×</strong><span>Lower mean normalized error for the MLP on this five-ray test split. This is a result for this experiment—not a universal claim that supervised learning always beats reinforcement learning.</span></div><div class="verdict"><article><b>MLP wins this benchmark</b><p>Lower mean test error and more consistent performance across four of five rays.</p></article><article><b>Ray 27 is the stress test</b><p>Both models struggle most on the closest-approach trajectory. It exposes a generalization weakness.</p></article><article><b>RL has a second role</b><p>Adaptive PPO shows promise as a numerical step-size controller—a different objective from state prediction.</p></article></div></div>
+<div class="modelAccuracy reveal"><div class="index">SIMULATOR SNAPSHOT · FIVE TEST RAYS</div><h3>Trajectory agreement<br>by model.</h3><p class="accuracyIntro">Percentage score = 100 × (1 − mean normalized RMSE). This is an RMSE-derived agreement score—not classification accuracy. DOP853 is the numerical reference baseline.</p><div class="accuracyGrid">
+<article class="accuracyCard refScore"><div><span>DOP853 · REFERENCE</span><strong>100.00%</strong></div><div class="accuracyTrack"><i style="width:100%"></i></div><small>Baseline · NRMSE 0.00000</small></article>
+<article class="accuracyCard mlpScore"><div><span>MLP · SUPERVISED</span><strong>95.88%</strong></div><div class="accuracyTrack"><i style="width:95.88%"></i></div><small>Mean NRMSE 0.04115</small></article>
+<article class="accuracyCard ppoScore"><div><span>PPO · POLICY</span><strong>67.19%</strong></div><div class="accuracyTrack"><i style="width:67.19%"></i></div><small>Mean NRMSE 0.32807</small></article>
+<article class="accuracyCard pinnScore"><div><span>PINN · PHYSICS-INFORMED</span><strong>97.57%</strong></div><div class="accuracyTrack"><i style="width:97.57%"></i></div><small>Mean NRMSE 0.02432</small></article>
+<article class="accuracyCard adaptiveScore"><div><span>ADAPTIVE RL · STEP CONTROLLER</span><strong>99.9955%</strong></div><div class="accuracyTrack"><i style="width:99.9955%"></i></div><small>Mean NRMSE 0.00004515</small></article>
+</div><p class="accuracyNote"><b>Important:</b> Adaptive RL controls the numerical solver's step size; it is not the same task as learning the photon state directly. Its very low error measures agreement with the DOP853 trajectory in this saved simulator snapshot, not a fair claim that it is the best general-purpose predictor. Scores are averages of the five saved ray metrics (1, 4, 8, 13, 27).</p></div>
 <div class="finalConclusion"><div class="index">FINAL TAKEAWAY</div><h2>One problem.<br>Two ways to <span>learn.</span></h2><p class="lead">The strongest result is not simply a model score. It is learning which method works for which job—and being honest about what the experiments actually demonstrate.</p><div class="takeaways reveal"><article class="take"><small>01 / PPO</small><h3>Learning through reward</h3><p>Useful for sequential decisions. State prediction still needs better accuracy and more controlled experiments.</p></article><article class="take"><small>02 / MLP</small><h3>Learning from examples</h3><p>Best state-prediction result in this benchmark. The near-critical ray reveals where learned dynamics still fail.</p></article><article class="take"><small>03 / NEXT</small><h3>Make the test harder</h3><p>Expand held-out trajectories, tune both methods fairly, and evaluate accuracy against computational cost.</p></article></div><p class="last">The goal is not to make a model look impressive. It is to make the evidence impossible to misunderstand.</p></div></section>
 
 </main></div>
@@ -204,13 +241,13 @@ const T={"1":[[0,0.1314597,0.1314597,0.1314597,0.1312949,0.1314597],[0.02,0.1314
 (()=>{
 const $=id=>document.getElementById(id), colors={ref:'#eef6ff',MLP:'#63d8e6',PPO:'#ffb66c',PINN:'#c59bff','Adaptive RL':'#82e1b5'};
 const labels={MLP:'MLP · SUPERVISED',PPO:'PPO · POLICY',PINN:'PINN · PHYSICS-INFORMED','Adaptive RL':'ADAPTIVE PPO · STEP CONTROLLER'};
-const ray={value:'27'},model={value:'ref'},canvas=$('orbitCanvas'),g=canvas.getContext('2d'),scrub=$('orbitScrub'),play=$('orbitPlay');let progress=0,running=true,last=0;
+const raySelect=$('orbitRay'),curveDefs=[{key:'Adaptive RL',column:5,color:'#82e1b5',width:2.1},{key:'PINN',column:4,color:'#c59bff',width:2.1},{key:'PPO',column:3,color:'#ffb66c',width:2.2},{key:'MLP',column:2,color:'#63d8e6',width:2.4},{key:'ref',column:1,color:'#f4fbff',width:3.1}],canvas=$('orbitCanvas'),g=canvas.getContext('2d'),scrub=$('orbitScrub'),play=$('orbitPlay');let progress=0,running=true,last=0;
 function resizeOrbit(){const d=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect();canvas.width=Math.max(320,r.width*d);canvas.height=Math.max(300,r.height*d);g.setTransform(d,0,0,d,0,0);drawOrbit()}
-function pathPoints(id){
+function pathPoints(id,column=1){
  // Only the saved DOP853 reference is used in this simulator.
  // Clip the true geodesic at the viewport radius; never clamp radius point-by-point
  // (that creates an artificial arc/broken-looking curve at the edges).
- const raw=T[id].map(p=>({phi:p[0],u:p[1]})).filter(p=>Number.isFinite(p.phi)&&Number.isFinite(p.u)&&p.u>0);
+ const raw=T[id].map(p=>({phi:p[0],u:p[column]})).filter(p=>Number.isFinite(p.phi)&&Number.isFinite(p.u)&&p.u>0);
  const branch=[];
  for(let i=raw.length-1;i>=0;i--){const q=raw[i],r=1/q.u,a=Math.PI-q.phi;branch.push({x:r*Math.cos(a),y:r*Math.sin(a)})}
  for(let i=1;i<raw.length;i++){const q=raw[i],r=1/q.u,a=Math.PI+q.phi;branch.push({x:r*Math.cos(a),y:r*Math.sin(a)})}
@@ -263,50 +300,48 @@ function drawOrbit(){
  g.clearRect(0,0,w,h);
  const cx=w*.5,cy=h*.51,scale=Math.min(w,h)/43;
  const holeR=scale*2.15,ringR=scale*3.15;
- // A deliberately simple, diagram-like black hole: glowing lensing ring + dark event horizon.
+ // Simple diagrammatic event horizon and glowing accretion ring.
  g.save();
  const halo=g.createRadialGradient(cx,cy,holeR*.65,cx,cy,ringR*2.5);
- halo.addColorStop(0,'rgba(0,0,0,0)');
- halo.addColorStop(.48,'rgba(255,157,72,.055)');
- halo.addColorStop(.72,'rgba(78,191,231,.045)');
- halo.addColorStop(1,'rgba(0,0,0,0)');
+ halo.addColorStop(0,'rgba(0,0,0,0)');halo.addColorStop(.48,'rgba(255,157,72,.055)');
+ halo.addColorStop(.72,'rgba(78,191,231,.045)');halo.addColorStop(1,'rgba(0,0,0,0)');
  g.fillStyle=halo;g.fillRect(0,0,w,h);
- // Thin glowing accretion ring, drawn as an ellipse to suggest a tilted disk.
- g.translate(cx,cy);g.scale(1,.34);
- g.beginPath();g.arc(0,0,ringR,0,Math.PI*2);
+ g.translate(cx,cy);g.scale(1,.34);g.beginPath();g.arc(0,0,ringR,0,Math.PI*2);
  g.strokeStyle='rgba(255,176,99,.28)';g.lineWidth=scale*1.1;g.shadowBlur=22;g.shadowColor='#ff9f50';g.stroke();
- g.beginPath();g.arc(0,0,ringR,Math.PI*.08,Math.PI*.92);
- g.strokeStyle='#ffe0ad';g.lineWidth=scale*.36;g.shadowBlur=18;g.shadowColor='#ffc078';g.stroke();
- g.beginPath();g.arc(0,0,ringR,Math.PI*1.08,Math.PI*1.92);
- g.strokeStyle='#63d8ed';g.lineWidth=scale*.27;g.shadowBlur=15;g.shadowColor='#54cde8';g.stroke();
+ g.beginPath();g.arc(0,0,ringR,Math.PI*.08,Math.PI*.92);g.strokeStyle='#ffe0ad';g.lineWidth=scale*.36;g.shadowBlur=18;g.shadowColor='#ffc078';g.stroke();
+ g.beginPath();g.arc(0,0,ringR,Math.PI*1.08,Math.PI*1.92);g.strokeStyle='#63d8ed';g.lineWidth=scale*.27;g.shadowBlur=15;g.shadowColor='#54cde8';g.stroke();
  g.setTransform(1,0,0,1,0,0);
- // Event horizon and its crisp dark center.
  const edge=g.createRadialGradient(cx-holeR*.45,cy-holeR*.5,holeR*.12,cx,cy,holeR*1.18);
  edge.addColorStop(0,'#000');edge.addColorStop(.72,'#010204');edge.addColorStop(.9,'#05080d');edge.addColorStop(1,'rgba(255,190,126,.25)');
- g.beginPath();g.arc(cx,cy,holeR,0,Math.PI*2);g.fillStyle=edge;g.shadowBlur=24;g.shadowColor='#000';g.fill();g.shadowBlur=0;
- g.restore();
- const id='27',pts=pathPoints(id);
- const upto=Math.max(2,Math.floor(progress*(pts.length-1))+1),end=Math.min(pts.length,upto);
- // Faint complete route, then the moving photon trail.
+ g.beginPath();g.arc(cx,cy,holeR,0,Math.PI*2);g.fillStyle=edge;g.shadowBlur=24;g.shadowColor='#000';g.fill();g.shadowBlur=0;g.restore();
+
+ const id=raySelect.value,uptoProgress=progress;
+ const enabled=curveDefs.filter(c=>document.querySelector('[data-curve="'+c.key+'"]').checked);
  g.save();g.lineCap='round';g.lineJoin='round';
- const screenPts=pts.map(p=>({x:cx+p.x*scale,y:cy+p.y*scale}));
- strokeSmooth(g,screenPts);
- g.setLineDash([5,9]);g.strokeStyle='rgba(218,235,249,.24)';g.lineWidth=1.7;g.stroke();g.setLineDash([]);
- strokeSmooth(g,screenPts.slice(0,end));
- g.strokeStyle='#f4fbff';g.lineWidth=3.2;g.shadowBlur=17;g.shadowColor='#9edfff';g.stroke();g.shadowBlur=0;
- const p=pts[Math.min(end-1,pts.length-1)],px=cx+p.x*scale,py=cy+p.y*scale;
- const glow=g.createRadialGradient(px,py,0,px,py,19);glow.addColorStop(0,'#fff');glow.addColorStop(.2,'rgba(174,232,255,.9)');glow.addColorStop(1,'rgba(100,190,255,0)');
- g.fillStyle=glow;g.beginPath();g.arc(px,py,19,0,Math.PI*2);g.fill();
- g.fillStyle='#fff';g.beginPath();g.arc(px,py,3.5,0,Math.PI*2);g.fill();
+ for(const curve of enabled){
+  const pts=pathPoints(id,curve.column);if(pts.length<2)continue;
+  const screenPts=pts.map(p=>({x:cx+p.x*scale,y:cy+p.y*scale}));
+  const upto=Math.max(2,Math.floor(uptoProgress*(screenPts.length-1))+1),end=Math.min(screenPts.length,upto);
+  // Complete trajectory is faint; the animated portion is bright and solid.
+  strokeSmooth(g,screenPts);g.setLineDash([4,8]);g.strokeStyle=curve.color+'55';g.lineWidth=curve.width;g.stroke();g.setLineDash([]);
+  strokeSmooth(g,screenPts.slice(0,end));g.strokeStyle=curve.color;g.lineWidth=curve.width;g.shadowBlur=curve.key==='ref'?15:11;g.shadowColor=curve.color;g.stroke();g.shadowBlur=0;
+  const p=pts[Math.min(end-1,pts.length-1)],px=cx+p.x*scale,py=cy+p.y*scale;
+  const glow=g.createRadialGradient(px,py,0,px,py,curve.key==='ref'?17:13);
+  glow.addColorStop(0,'rgba(255,255,255,.95)');glow.addColorStop(.25,curve.color+'dd');glow.addColorStop(1,curve.color+'00');
+  g.fillStyle=glow;g.beginPath();g.arc(px,py,curve.key==='ref'?17:13,0,Math.PI*2);g.fill();
+  g.fillStyle=curve.color;g.beginPath();g.arc(px,py,curve.key==='ref'?3.1:2.4,0,Math.PI*2);g.fill();
+ }
  g.restore();
  $('orbitProgress').textContent='PHOTON · '+Math.round(progress*100)+'%';
- $('activeModel').textContent='DOP853 REFERENCE';
- $('activeSamples').textContent='Incoming → bend → escape';
+ $('activeModel').textContent=enabled.length+' TRAJECTORIES · RAY '+id;
+ $('activeSamples').textContent='DOP853 reference + learned models';
 }
 function sync(){scrub.value=Math.round(progress*1000);introScrub.value=Math.round(progress*1000);drawOrbit()}
 function setPlayLabels(){const label=running?'Ⅱ PAUSE':'▶ PLAY';play.textContent=label;introPlay.textContent=label}
 
 scrub.addEventListener('input',()=>{progress=+scrub.value/1000;sync()});
+raySelect.addEventListener('change',()=>{progress=0;sync()});
+document.querySelectorAll('[data-curve]').forEach(el=>el.addEventListener('change',drawOrbit));
 introScrub.addEventListener('input',()=>{progress=+introScrub.value/1000;sync()});
 function togglePlayback(){running=!running;setPlayLabels()}
 play.addEventListener('click',togglePlayback);introPlay.addEventListener('click',togglePlayback);
