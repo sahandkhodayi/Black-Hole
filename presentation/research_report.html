@@ -215,12 +215,15 @@ function pathPoints(id){
  for(let i=raw.length-1;i>=0;i--){const q=raw[i],r=1/q.u,a=Math.PI-q.phi;branch.push({x:r*Math.cos(a),y:r*Math.sin(a)})}
  for(let i=1;i<raw.length;i++){const q=raw[i],r=1/q.u,a=Math.PI+q.phi;branch.push({x:r*Math.cos(a),y:r*Math.sin(a)})}
  const limit=15.2,pts=[];
+ let entered=false;
  for(let i=0;i<branch.length;i++){
-  const p=branch[i],r=Math.hypot(p.x,p.y);
-  if(r<=limit){pts.push(p);continue}
-  if(i>0){const prev=branch[i-1],rp=Math.hypot(prev.x,prev.y);if(rp<limit){let lo=0,hi=1;for(let n=0;n<28;n++){const m=(lo+hi)/2,x=prev.x+(p.x-prev.x)*m,y=prev.y+(p.y-prev.y)*m;if(Math.hypot(x,y)<limit)lo=m;else hi=m}pts.push({x:prev.x+(p.x-prev.x)*lo,y:prev.y+(p.y-prev.y)*lo})}}
-  // Both ends are asymptotic: keep the clipped path contiguous and stop at the edge.
-  if(i>0)break;
+  const p=branch[i],inside=Math.hypot(p.x,p.y)<=limit;
+  if(!entered&&inside){
+   if(i>0){const prev=branch[i-1];let lo=0,hi=1;for(let n=0;n<28;n++){const m=(lo+hi)/2,x=prev.x+(p.x-prev.x)*m,y=prev.y+(p.y-prev.y)*m;if(Math.hypot(x,y)>limit)lo=m;else hi=m}pts.push({x:prev.x+(p.x-prev.x)*hi,y:prev.y+(p.y-prev.y)*hi})}
+   entered=true;pts.push(p);continue;
+  }
+  if(entered&&inside){pts.push(p);continue}
+  if(entered&&!inside){const prev=branch[i-1];let lo=0,hi=1;for(let n=0;n<28;n++){const m=(lo+hi)/2,x=prev.x+(p.x-prev.x)*m,y=prev.y+(p.y-prev.y)*m;if(Math.hypot(x,y)<=limit)lo=m;else hi=m}pts.push({x:prev.x+(p.x-prev.x)*lo,y:prev.y+(p.y-prev.y)*lo});break}
  }
  return pts;
 }
