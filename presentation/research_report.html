@@ -241,7 +241,7 @@ const T={"1":[[0,0.1314597,0.1314597,0.1314597,0.1312949,0.1314597],[0.02,0.1314
 (()=>{
 const $=id=>document.getElementById(id), colors={ref:'#eef6ff',MLP:'#63d8e6',PPO:'#ffb66c',PINN:'#c59bff','Adaptive RL':'#82e1b5'};
 const labels={MLP:'MLP · SUPERVISED',PPO:'PPO · POLICY',PINN:'PINN · PHYSICS-INFORMED','Adaptive RL':'ADAPTIVE PPO · STEP CONTROLLER'};
-const raySelect=$('orbitRay'),curveDefs=[{key:'Adaptive RL',column:5,color:'#82e1b5',width:2.1},{key:'PINN',column:4,color:'#c59bff',width:2.1},{key:'PPO',column:3,color:'#ffb66c',width:2.2},{key:'MLP',column:2,color:'#63d8e6',width:2.4},{key:'ref',column:1,color:'#f4fbff',width:3.1}],canvas=$('orbitCanvas'),g=canvas.getContext('2d'),scrub=$('orbitScrub'),play=$('orbitPlay');let progress=0,running=true,last=0;
+const raySelect=$('orbitRay'),curveDefs=[{key:'ref',column:1,color:'#f4fbff',width:3.1},{key:'MLP',column:2,color:'#63d8e6',width:2.4},{key:'PPO',column:3,color:'#ffb66c',width:2.2},{key:'PINN',column:4,color:'#c59bff',width:2.1},{key:'Adaptive RL',column:5,color:'#82e1b5',width:2.1}],canvas=$('orbitCanvas'),g=canvas.getContext('2d'),scrub=$('orbitScrub'),play=$('orbitPlay');let progress=0,running=true,last=0;
 function resizeOrbit(){const d=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect();canvas.width=Math.max(320,r.width*d);canvas.height=Math.max(300,r.height*d);g.setTransform(d,0,0,d,0,0);drawOrbit()}
 function pathPoints(id,column=1){
  // Select one saved output column: DOP853 reference or a learned model trajectory.
