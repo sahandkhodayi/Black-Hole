@@ -154,12 +154,12 @@ body.presenting .top{opacity:0;pointer-events:none}
 </div>
 
 <section id="orbitLab" class="orbitLab"><div class="head"><div><div class="index">PART 01 / BLACK HOLE & PHOTON JOURNEY</div><h2>Watch the<br>light bend.</h2></div><p class="intro">This is not a decorative orbit. Every curve below is reconstructed from the saved model-arena predictions CSV and compared with the DOP853 numerical reference.</p></div>
-<div class="orbitShell reveal"><div class="orbitTop"><div><div class="eyebrow">SCHWARZSCHILD SPACETIME · EQUATORIAL PLANE</div><div class="orbitTitle">PHOTON TRAJECTORY / MODEL ARENA</div></div><div class="orbitControls"><label>TEST RAY <select id="raySelect"><option value="27" selected>#27 · r₀ = 2.54 rₛ · near-critical</option><option value="4">#04 · r₀ = 10.31 rₛ</option><option value="1">#01 · r₀ = 7.61 rₛ</option><option value="13">#13 · r₀ = 4.23 rₛ</option><option value="8">#08 · r₀ = 10.99 rₛ</option></select></label><label>DISPLAY <select id="modelSelect"><option value="all">All paths</option><option value="MLP">MLP · supervised</option><option value="PPO">PPO · policy</option><option value="PINN">PINN · physics-informed</option><option value="Adaptive RL">Adaptive PPO · step controller</option></select></label></div></div>
+<div class="orbitShell reveal"><div class="orbitTop"><div><div class="eyebrow">SCHWARZSCHILD SPACETIME · PHOTON SCATTERING</div><div class="orbitTitle">ONE PHOTON. ONE BENT PATH.</div></div><div class="orbitTag">DOP853 NUMERICAL REFERENCE</div></div>
 <div class="orbitCanvasWrap">
  <video class="orbitVideo" autoplay muted loop playsinline preload="metadata"><source src="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_Stationary_WebSize.webm" type="video/webm"><source src="https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_Stationary_WebSize.mp4" type="video/mp4"></video>
- <canvas id="orbitCanvas"></canvas><div class="orbitLegend"><span><i style="background:#eef6ff"></i>DOP853 reference</span><span><i style="background:#63d8e6"></i>MLP</span><span><i style="background:#ffb66c"></i>PPO</span><span><i style="background:#c59bff"></i>PINN</span><span><i style="background:#82e1b5"></i>Adaptive PPO*</span></div><div class="orbitOverlay" id="orbitProgress">φ = 0.00 rad</div></div>
-<div class="orbitBottom"><div class="orbitActions"><button class="control" id="orbitPlay">Ⅱ PAUSE</button><button class="control" id="orbitReset">↺ RESTART</button><label class="scrub">PHOTON TIMELINE <input id="orbitScrub" type="range" min="0" max="1000" value="0"><span class="timeMarks"><i>START</i><i>25%</i><i>50%</i><i>75%</i><i>END</i></span></label></div><div class="orbitStats"><div><small>SELECTED MODEL</small><b id="activeModel">ALL PATHS</b></div><div><small>NORMALIZED RMSE</small><b id="activeRmse">—</b></div><div><small>REFERENCE SAMPLES</small><b id="activeSamples">—</b></div></div></div></div>
-<p class="orbitFootnote">* Adaptive PPO is a numerical step-size controller, not a learned state predictor. Its RK4 trajectory is shown separately. DOP853 reference paths are mirrored about closest approach to show the incoming and escaping branches. The black-hole film is a NASA Goddard visualization; trajectory overlays come from the project prediction data.</p>
+ <canvas id="orbitCanvas"></canvas><div class="orbitOverlay" id="orbitProgress">PHOTON · 0%</div></div>
+<div class="orbitBottom"><div class="orbitActions"><button class="control" id="orbitPlay">Ⅱ PAUSE</button><button class="control" id="orbitReset">↺ RESTART</button><label class="scrub">PHOTON JOURNEY <input id="orbitScrub" type="range" min="0" max="1000" value="0"><span class="timeMarks"><i>APPROACH</i><i>DEFLECTION</i><i>ESCAPE</i></span></label></div><div class="orbitStage"><small id="activeModel">DOP853 REFERENCE</small><b id="activeSamples">Complete incoming → outgoing path</b></div></div></div>
+<p class="orbitFootnote">A photon travels in from far away, curves around the black hole, and escapes. The complete path is reconstructed from the project’s saved DOP853 Schwarzschild geodesic reference. The moving background is a NASA Goddard black-hole visualization.</p>
 </section>
 <section class="ppo" id="ppo"><div class="head"><div><div class="index">PART 02 / REINFORCEMENT LEARNING</div><h2>Learning by<br>interaction.</h2></div><p class="intro">PPO learns through rewards and repeated interaction. This state-prediction experiment is distinct from the separate adaptive solver-control snapshot.</p></div>
 <div class="kpis reveal"><div class="kpi"><label>10-minute held-out RMSE</label><strong>0.2882</strong><small>State prediction · five test rays</small></div><div class="kpi"><label>Training steps</label><strong>233,919</strong><small>600 s · stable_v1 run</small></div><div class="kpi"><label>1-minute best checkpoint</label><strong>0.3008</strong><small>Different configuration from 10-min run</small></div><div class="kpi"><label>Adaptive PPO · mean RMSE</label><strong>4.27e−5</strong><small>Separate solver-control validation</small></div></div>
@@ -187,7 +187,7 @@ const T={"1":[[0,0.1314597,0.1314597,0.1314597,0.1312949,0.1314597],[0.02,0.1314
 (()=>{
 const $=id=>document.getElementById(id), colors={ref:'#eef6ff',MLP:'#63d8e6',PPO:'#ffb66c',PINN:'#c59bff','Adaptive RL':'#82e1b5'};
 const labels={MLP:'MLP · SUPERVISED',PPO:'PPO · POLICY',PINN:'PINN · PHYSICS-INFORMED','Adaptive RL':'ADAPTIVE PPO · STEP CONTROLLER'};
-const ray=$('raySelect'),model=$('modelSelect'),canvas=$('orbitCanvas'),g=canvas.getContext('2d'),scrub=$('orbitScrub'),play=$('orbitPlay');let progress=0,running=true,last=0;
+const ray={value:'27'},model={value:'ref'},canvas=$('orbitCanvas'),g=canvas.getContext('2d'),scrub=$('orbitScrub'),play=$('orbitPlay');let progress=0,running=true,last=0;
 function resizeOrbit(){const d=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect();canvas.width=Math.max(320,r.width*d);canvas.height=Math.max(300,r.height*d);g.setTransform(d,0,0,d,0,0);drawOrbit()}
 function pathPoints(id,key){
  const col=key==='ref'?1:({MLP:2,PPO:3,PINN:4,'Adaptive RL':5}[key]);
@@ -223,7 +223,7 @@ function drawOrbit(){
  g.clearRect(0,0,w,h);
  const cx=w*.5,cy=h*.51,scale=Math.min(w,h)/43;
  const id=ray.value,chosen=model.value,total=T[id].length,upto=Math.max(2,Math.floor(progress*(total*2-1))+1);
- for(const key of ['ref','MLP','PPO','PINN','Adaptive RL']){
+ for(const key of ['ref']){
   if(chosen!=='all'&&chosen!==key)continue;
   const pts=pathPoints(id,key),end=Math.min(pts.length,upto);
   g.beginPath();pts.slice(0,end).forEach((p,i)=>{const x=cx+p.x*scale,y=cy+p.y*scale;if(i===0)g.moveTo(x,y);else g.lineTo(x,y)});
@@ -231,14 +231,13 @@ function drawOrbit(){
   const p=pts[Math.min(end-1,pts.length-1)];g.fillStyle=colors[key];g.beginPath();g.arc(cx+p.x*scale,cy+p.y*scale,key==='ref'?4.5:3.8,0,Math.PI*2);g.fill();
  }
  $('orbitProgress').textContent='RAY '+id+' · '+Math.round(progress*100)+'%';
- const display=chosen==='all'?'ALL PATHS':labels[chosen];$('activeModel').textContent=display;
- const met=chosen==='all'?null:METRICS[id+'/'+chosen];$('activeRmse').textContent=met?met.rmse.toExponential(2):'—';
- $('activeSamples').textContent=T[id].length+' reference samples';
+ $('activeModel').textContent='DOP853 REFERENCE';
+ $('activeSamples').textContent='Complete incoming → outgoing path';
  drawIntroPhoton();
 }
 function sync(){scrub.value=Math.round(progress*1000);introScrub.value=Math.round(progress*1000);drawOrbit()}
 function setPlayLabels(){const label=running?'Ⅱ PAUSE':'▶ PLAY';play.textContent=label;introPlay.textContent=label}
-ray.addEventListener('change',()=>{progress=0;sync()});model.addEventListener('change',drawOrbit);
+
 scrub.addEventListener('input',()=>{progress=+scrub.value/1000;sync()});
 introScrub.addEventListener('input',()=>{progress=+introScrub.value/1000;sync()});
 function togglePlayback(){running=!running;setPlayLabels()}
@@ -269,3 +268,18 @@ document.addEventListener('fullscreenchange',()=>{$('present').textContent=docum
 document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')$('present').click()});
 })();
 </script></body></html>
+<style>
+/* Minimal photon experiment: keep the film visible and the physics unmistakable. */
+.orbitTag{font:9px var(--mono);letter-spacing:.14em;color:#d7e8f6;border:1px solid #52667b;padding:9px 12px;border-radius:5px;background:#08111bb8}
+.orbitCanvasWrap{min-height:clamp(390px,55vw,650px)}
+.orbitVideo{filter:brightness(.9) contrast(1.12) saturate(1.08)}
+.orbitCanvasWrap:after{background:linear-gradient(90deg,rgba(1,5,10,.18),transparent 24%,transparent 76%,rgba(1,5,10,.18)),linear-gradient(0deg,rgba(2,5,10,.32),transparent 45%)}
+#orbitCanvas{height:clamp(390px,55vw,650px)}
+.orbitLegend{display:none}
+.orbitOverlay{font-size:10px;letter-spacing:.1em}
+.orbitBottom{background:#0a121deF}
+.orbitStage{display:flex;flex-direction:column;gap:5px;text-align:right}
+.orbitStage small{font:9px var(--mono);letter-spacing:.12em;color:var(--cyan)}
+.orbitStage b{font:11px var(--mono);color:#e6eff8}
+@media(max-width:700px){.orbitTop{padding:18px}.orbitTag{display:inline-block;margin-top:14px}.orbitStage{text-align:left}.orbitBottom{align-items:flex-start}}
+</style>
