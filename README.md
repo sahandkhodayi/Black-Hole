@@ -102,10 +102,12 @@ presentation/
     report_data.js           # Data used by the report
 src/                         # Numerical, data, ML and RL implementation
 data/                        # Trajectory datasets and manifests
-outputs/                     # Saved experiment outputs and checkpoints
+outputs/                     # Curated final results and selected models
 docs/                        # Research notes, guides and experiment details
 GUIDEBOOK.md                 # Extended theory and research-design guide
 ```
+
+The tracked `outputs/` directory keeps only the selected MLP and PPO checkpoints, their comparison metrics, and a small set of numerical-simulation outputs. Intermediate PPO snapshots, TensorBoard logs, exploratory run folders, and generated dashboards are intentionally left out of the submission tree.
 
 ## Run the Python research code
 
