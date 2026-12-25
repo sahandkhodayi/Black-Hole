@@ -1,0 +1,51 @@
+{
+  "selection_metric": "mean autoregressive normalized RMSE on validation rays (lower is better)",
+  "validation_case_ids": [
+    11,
+    14,
+    28,
+    2
+  ],
+  "candidates": [
+    {
+      "label": "validation_reward_best",
+      "checkpoint": "outputs\\rl_runs\\budget_60s_ppo\\best\\best_model.zip",
+      "mean_validation_normalized_rmse": 0.2595629630060635,
+      "mean_validation_rmse_u": 0.14195887949986863,
+      "mean_validation_rmse_v": 0.04340986696887898,
+      "validation_case_ids": [
+        11,
+        14,
+        28,
+        2
+      ]
+    },
+    {
+      "label": "final_iteration",
+      "checkpoint": "outputs\\rl_runs\\budget_60s_ppo\\final_model.zip",
+      "mean_validation_normalized_rmse": 0.2634632651846792,
+      "mean_validation_rmse_u": 0.1467087317823302,
+      "mean_validation_rmse_v": 0.04339373168808813,
+      "validation_case_ids": [
+        11,
+        14,
+        28,
+        2
+      ]
+    }
+  ],
+  "selected": {
+    "label": "validation_reward_best",
+    "checkpoint": "outputs\\rl_runs\\budget_60s_ppo\\best\\best_model.zip",
+    "mean_validation_normalized_rmse": 0.2595629630060635,
+    "mean_validation_rmse_u": 0.14195887949986863,
+    "mean_validation_rmse_v": 0.04340986696887898,
+    "validation_case_ids": [
+      11,
+      14,
+      28,
+      2
+    ]
+  },
+  "test_split_used_for_selection": false
+}

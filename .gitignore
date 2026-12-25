@@ -19,14 +19,3 @@ outputs/*.tmp
 
 # Rust build artifacts (recreated by Cargo; never commit)
 **/target/
-
-# Generated experiment runs and temporary training artifacts
-outputs/rl_runs/
-outputs/adaptive_rl_runs/
-outputs/budget_sweep/
-outputs/analytics/
-outputs/rl_figures/
-outputs/presentation/model_arena/
-outputs/presentation/class_presentation/training_logs/
-outputs/mlp_runs/**/last_model.pt
-outputs/reference_trajectory_gallery.png
